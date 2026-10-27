@@ -544,14 +544,3 @@ omit it because the pinned dependency set lacks compatible binary
 wheels. The engine selector labels options that require an unavailable
 dependency (§6.3). The dependency declarations and platform constraints
 are recorded in [`pyproject.toml`](../pyproject.toml).
-
-## Metadata
-
-```text
-generator-name: Copilot SDK
-generator-version: Copilot SDK in VS Code
-generator-model-token: copilot-sdk
-generator-provider: GitHub
-generation-date: 2026-10-21
-generator-responsibility: other
-```

@@ -19,7 +19,6 @@ commands.
 - [Integration with existing documentation](#integration-with-existing-documentation)
 - [Drift prevention and tests](#drift-prevention-and-tests)
 - [Extending Help](#extending-help)
-- [Metadata](#metadata)
 
 ## Readers
 
@@ -205,14 +204,3 @@ statistic-name and external-link behavior. `check-doc-links` and
    `dev/git-hooks/pre-commit`.
 4. Run `dev/bin/generate-help-html`, then the validation tests.
 5. For a new Configure field, add its key to `FIELD_HELP_TOPICS`.
-
-## Metadata
-
-```text
-generator-name: Copilot SDK in VS Code
-generator-version: unavailable
-generator-model-token: unavailable (not exposed by the session)
-generator-provider: unavailable
-generation-date: 2026-10-24
-generator-responsibility: other
-```
