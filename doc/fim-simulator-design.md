@@ -121,7 +121,7 @@ The simulator's functional requirements, restated for reference:
    The run ends when a selected population statistic converges.
 2. Alleles are an unordered, countably infinite set
    $\{a_j:j\in\mathbb Z_{>0}\}$ with identity comparison
-   $\operatorname{same}(a_j,a_k)=(j=k)$ and no other structure
+   $\mathrm{same}(a_j,a_k)=(j=k)$ and no other structure
    — no ordering, no distance, no similarity.
 3. Each allele belongs to a locus $l\in\mathbb Z_{>0}$ with length
    $L_l\in\mathbb Z_{>0}$. Length may vary independently per locus.
@@ -224,7 +224,7 @@ each $N_k$.
 ### 3.2 Alleles, loci, and identity
 
 An allele is an opaque label with exactly one operation:
-$\operatorname{same}(a_j,a_k)=(j=k)$.
+$\mathrm{same}(a_j,a_k)=(j=k)$.
 No ordering, no metric, no structure — this is deliberate (the
 differentiation-measures guide, "Distance between alleles is a different
 model," is explicit that imposing a metric on alleles answers a different
@@ -345,7 +345,7 @@ each copy mutates independently with probability $\mu$, the textbook
 Wright-Fisher model.
 
 ```math
-p_{t+1}=\operatorname{Mutate}_\mu(\operatorname{Drift}_{\boldsymbol n}(\operatorname{Migrate}_m(p_t))) \tag{3.5}
+p_{t+1}=\mathrm{Mutate}_\mu(\mathrm{Drift}_{\boldsymbol n}(\mathrm{Migrate}_m(p_t))) \tag{3.5}
 ```
 
 Nested function notation is read from the inside out. Begin with
@@ -498,7 +498,7 @@ source: "external" has probability $m$, and "local" has probability
 $1-m$. Count the external choices:
 
 ```math
-B_k\sim\operatorname{Binomial}(n_k,m) \tag{3.11}
+B_k\sim\mathrm{Binomial}(n_k,m) \tag{3.11}
 ```
 
 The symbol $\sim$ means "is drawn from the distribution"; it does
@@ -569,7 +569,7 @@ Let $a_1,\ldots,a_A$ be the alleles present in the parental pool.
 Draw $n_k$ times with replacement, using $q_k$ as the probabilities:
 
 ```math
-(C_{k1},\ldots,C_{kA})\sim\operatorname{Multinomial}(n_k;q_k(a_1),\ldots,q_k(a_A)) \tag{3.13}
+(C_{k1},\ldots,C_{kA})\sim\mathrm{Multinomial}(n_k;q_k(a_1),\ldots,q_k(a_A)) \tag{3.13}
 ```
 
 Here $A$ is the number of allele categories in this pool, not a
@@ -613,7 +613,7 @@ deme, the expected count is seven and the expected frequency is
 $0.7$. Neither statement requires each draw to contain seven copies.
 
 ```math
-\operatorname{Var}[\widetilde p_k(a_i)\mid q_k]=\frac{q_k(a_i)(1-q_k(a_i))}{n_k} \tag{3.16}
+\mathrm{Var}[\widetilde p_k(a_i)\mid q_k]=\frac{q_k(a_i)(1-q_k(a_i))}{n_k} \tag{3.16}
 ```
 
 Variance is the average **squared** departure from that expected
@@ -635,7 +635,7 @@ Conditional on the post-drift counts, each allele independently loses
 a binomial number of copies to mutation:
 
 ```math
-U_{ki}\mid C_{ki}\sim\operatorname{Binomial}(C_{ki},\mu_l) \tag{3.17}
+U_{ki}\mid C_{ki}\sim\mathrm{Binomial}(C_{ki},\mu_l) \tag{3.17}
 ```
 
 $U_{ki}$ is the number of copies **leaving their old allele label**,
@@ -2406,7 +2406,7 @@ boundary, not permission to omit mathematical validation.
 | Unequal deme sizes ($N_i$) | `N` accepts a length-$d$ array of individual counts | The configuration converts each entry to $n_i$ gene copies; `drift()` receives these through `population_size` |
 | Asymmetric or matrix migration | `m` accepts a $d\times d$ matrix; rows specify complete weights and are not rescaled by `N` ([configuration](configuration.md#m)) | `migrate()` applies the weighted sum; scalar migration is a structured special case |
 | Spatial migration | `m` accepts a sparse neighbor map or `{topology, rate}` for a 1D ring or bounded chain (`fim.model.topology`) | Topology determines matrix construction, not the migration operator |
-| Stochastic migrant counts | `migrant_sampling: stochastic` draws each deme's count from $\operatorname{Binomial}(n_i,\text{rate})$; composition remains the deterministic pool average | `migrate()` samples the incoming fraction; `drift()` samples the complete parental pool (§3.4) |
+| Stochastic migrant counts | `migrant_sampling: stochastic` draws each deme's count from $\mathrm{Binomial}(n_i,\text{rate})$; composition remains the deterministic pool average | `migrate()` samples the incoming fraction; `drift()` samples the complete parental pool (§3.4) |
 | Unequal locus lengths | `LocusSpec.length` per locus | Length determines finite-alleles capacity and rates derived from $\mu_b$ (§3.2) |
 | Per-base mutation rates | `mu` accepts a per-locus tuple; mutually exclusive `mu_b` derives it using (C.13) | `SimulationParams.from_mapping` converts rates once; `mutate()` consumes them |
 | Finite alleles | `mutation_model: finite_alleles` bounds locus $l$ to $4^{L_l}$ states and permits recurrence without ordering alleles | `FiniteAlleleSpace` and `FiniteAlleleRegistry` provide targets behind `mutate()` |
@@ -2720,7 +2720,7 @@ their local definitions rather than replacing them.
 | $J$, $H$ | Identity and heterozygosity probabilities | Distinct-copy identity $F$ |
 | $D$, ${}^qD$ | Jost's differentiation and Hill diversity | The parental frequency $q_k$ or deme count $d$ |
 | $\mathbb E[X]$, $E(p)$ | Expectation of a random quantity and Shannon entropy | One another: they are different operations |
-| $\sigma$, $\operatorname{SE}(\bar Y)$ | Spread of individual observations and uncertainty of their mean | A requested precision or an actual error |
+| $\sigma$, $\mathrm{SE}(\bar Y)$ | Spread of individual observations and uncertainty of their mean | A requested precision or an actual error |
 
 ### C.1 Indices, sums, and functions
 
@@ -2943,7 +2943,7 @@ value is $0.3$.
 Because $X^2=X$, its variance is:
 
 ```math
-\operatorname{Var}(X)=\mathbb E[X^2]-\mathbb E[X]^2=p-p^2=p(1-p) \tag{D.2}
+\mathrm{Var}(X)=\mathbb E[X^2]-\mathbb E[X]^2=p-p^2=p(1-p) \tag{D.2}
 ```
 
 The two squared expressions are different. $\mathbb E[X^2]$
@@ -2966,7 +2966,7 @@ Linearity of expectation alone gives this result; independence
 is needed for the simple variance sum that follows.
 
 ```math
-\operatorname{Var}(C)=np(1-p) \tag{D.4}
+\mathrm{Var}(C)=np(1-p) \tag{D.4}
 ```
 
 In general a sum's variance also includes covariances, which
@@ -3059,10 +3059,10 @@ allocating the first categories, both the remaining number of copies
 and the remaining probability mass shrink. At category $i$:
 
 ```math
-r_i=n-\sum_{j<i}C_j \tag{D.9}
+r_i=n-\sum_{j\lt i}C_j \tag{D.9}
 ```
 
-The condition $j<i$ means categories already processed. $r_i$
+The condition $j\lt i$ means categories already processed. $r_i$
 is the number of copies **still unassigned**, including the
 copies that may be assigned to category $i$. For the first
 category the sum has no terms and is zero, so $r_1=n$.
@@ -3070,7 +3070,7 @@ This $r_i$ is a remaining count, not the migration-pool frequency
 $r_k(a)$ in §3.4.
 
 ```math
-s_i=1-\sum_{j<i}p_j \tag{D.10}
+s_i=1-\sum_{j\lt i}p_j \tag{D.10}
 ```
 
 $s_i$ is the remaining **probability mass** after excluding those
@@ -3081,7 +3081,7 @@ The conditional probability for the next category is its original
 share $p_i$ divided by the total remaining share $s_i$.
 
 ```math
-C_i\mid C_1,\ldots,C_{i-1}\sim\operatorname{Binomial}(r_i,p_i/s_i)\quad(s_i>0) \tag{D.11}
+C_i\mid C_1,\ldots,C_{i-1}\sim\mathrm{Binomial}(r_i,p_i/s_i)\quad(s_i>0) \tag{D.11}
 ```
 
 The vertical bar means that the earlier counts have already
@@ -3094,7 +3094,7 @@ independently from its original probability.
 Assign the final category all remaining copies. Zero-probability
 categories get zero without a draw. For ten copies with probabilities
 $(0.5,0.3,0.2)$, first draw
-$C_1\sim\operatorname{Binomial}(10,0.5)$.
+$C_1\sim\mathrm{Binomial}(10,0.5)$.
 If $C_1=6$, four copies remain; the next conditional probability is
 $0.3/(0.3+0.2)=0.6$. If the next draw yields $C_2=3$, then $C_3=1$.
 The resulting $(6,3,1)$ sums to ten without repair.
@@ -3178,7 +3178,7 @@ One construction is to draw independent positive Gamma variables
 with common shape $\alpha$ and scale 1, then normalize:
 
 ```math
-G_i\sim\operatorname{Gamma}(\alpha,1)\quad(i=1,\ldots,A) \tag{D.15}
+G_i\sim\mathrm{Gamma}(\alpha,1)\quad(i=1,\ldots,A) \tag{D.15}
 ```
 
 $G_i$ is a temporary positive weight for starting allele $i$,
@@ -3214,7 +3214,7 @@ therefore $1/A$. This reasoning does not require taking a ratio
 of expectations, an operation that is generally invalid.
 
 ```math
-\operatorname{Var}(p_i)=\frac{A-1}{A^2(A\alpha+1)} \tag{D.18}
+\mathrm{Var}(p_i)=\frac{A-1}{A^2(A\alpha+1)} \tag{D.18}
 ```
 
 For scale, take $A=2$. With $\alpha=1$, the variance is
@@ -3779,7 +3779,7 @@ series with variance $\sigma^2$ and lag-$h$ correlation $\rho_h$,
 expanding the variance of this sum gives:
 
 ```math
-\operatorname{Var}(\bar Y)=\frac{\sigma^2}{T}
+\mathrm{Var}(\bar Y)=\frac{\sigma^2}{T}
 \left[1+2\sum_{h=1}^{T-1}\left(1-\frac hT\right)\rho_h\right] \tag{F.11}
 ```
 
@@ -3822,7 +3822,7 @@ only 200 generations happened, or a recommendation to delete
 the other 800 observations.
 
 ```math
-\operatorname{SE}(\bar Y)=\frac{\sigma}{\sqrt{T_{\mathrm{eff}}}} \tag{F.13}
+\mathrm{SE}(\bar Y)=\frac{\sigma}{\sqrt{T_{\mathrm{eff}}}} \tag{F.13}
 ```
 
 The standard error is the square root of the variance of
@@ -3837,7 +3837,7 @@ The correlations and variance are unknown and must be estimated.
 The monitor uses Geyer's autocorrelation estimate and an
 effective-sample-size floor, not direct evaluation of unknown
 population correlations. A 95% normal-approximation half-width is
-approximately $1.96\,\operatorname{SE}$. To request a half-width
+approximately $1.96\,\mathrm{SE}$. To request a half-width
 of at most $0.01$, the standard error must therefore be no greater
 than $0.01/1.96$, not merely $0.01$.
 An error bar quantifies sampling uncertainty under the method's
