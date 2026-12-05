@@ -1,0 +1,25 @@
+name: Twelve-island ring, mu=1e-7, infinite alleles
+description: >-
+  Twelve islands on a migration ring (stepping-stone, not global/scalar
+  migration) with four loci of unequal length, at a 1e-7 mutation rate
+  under the infinite-alleles mutation model. Sent to Lou Jost so he is
+  using the exact same settings.
+N: 150
+ploidy: diploid
+m:
+  topology: ring
+  rate: 0.001
+d: 12
+mu: 0.0000001
+mutation_model: infinite_alleles
+seed: 20261125
+n_loci: 4
+locus_lengths: [50, 200, 500, 1000]
+initial_allele_count: 2
+initial_concentration: 1.0
+deme_weighting: equal
+locus_aggregation: mean_of_ratios
+engine_backend: auto
+convergence_statistic: D
+precision: 0.01
+n_replicates: 200
