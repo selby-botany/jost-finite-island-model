@@ -2199,6 +2199,9 @@ class Api:
         # Set by the first `ping`, which the page sends once it has
         # loaded and reached the bridge: the last INFO startup milestone.
         self._page_connected = False
+        # A configuration file given at launch, loaded and waiting for the
+        # page (`queue_startup_configuration`/`take_startup_configuration`).
+        self._startup_configuration: dict[str, Any] | None = None
         # A saved Settings run default that no longer validates (a range
         # tightened since it was saved, or a hand-edited file) is not
         # used, but it is reported here rather than dropped unseen
@@ -4857,12 +4860,67 @@ class Api:
         )
         if not selection or Path(selection[0]).is_dir():
             return {"ok": False, "message": ""}
+        return self._configuration_file_result(Path(selection[0]))
+
+    def _configuration_file_result(self, path: Path) -> dict[str, Any]:
+        """Load one YAML configuration file as form values.
+
+        Shared by `load_yaml` (File > Open configuration) and
+        `queue_startup_configuration` (a file given at launch).
+
+        Args:
+            path: The configuration file.
+
+        Returns:
+            `load_yaml`'s own success shape, or `{"ok": False,
+            "message": "..."}` on a load or validation failure.
+        """
         try:
-            params = load_config(Path(selection[0]))
+            params = load_config(path)
             values = params_to_form_values(params)
         except (OSError, ValueError, yaml.YAMLError) as error:
             return {"ok": False, "message": str(error)}
         return {"ok": True, "values": values, **self._loaded_run_settings(values)}
+
+    def queue_startup_configuration(self, path: Path) -> None:
+        """Load a configuration file given at launch, for the page to open.
+
+        Called once by `main`, before the window exists. The page takes
+        the result with `take_startup_configuration` once it is ready.
+        A file that does not load becomes a startup warning, shown in
+        the page's warning banner, rather than a failed launch.
+
+        Args:
+            path: The configuration file named on the command line.
+
+        Returns:
+            None
+        """
+        result = self._configuration_file_result(path)
+        if result["ok"]:
+            self._startup_configuration = {**result, "label": path.stem}
+            logger.info("startup configuration loaded from %s", path)
+            return
+        message = f"Could not open {path}: {result['message']}"
+        logger.warning("%s", message)
+        self._startup_warnings.append(message)
+
+    @_log_bridge_call
+    def take_startup_configuration(self) -> dict[str, Any]:
+        """Return the configuration given at launch, once.
+
+        One-shot, like `get_startup_warnings`: the first call drains it.
+
+        Returns:
+            `queue_startup_configuration`'s loaded result (`load_yaml`'s
+            success shape plus `label`, the file name without its
+            suffix), or `{"ok": False, "message": ""}` when there is
+            none.
+        """
+        result, self._startup_configuration = self._startup_configuration, None
+        if result is None:
+            return {"ok": False, "message": ""}
+        return result
 
     @_log_bridge_call
     def list_examples(self) -> dict[str, Any]:
@@ -11310,6 +11368,10 @@ def _gui_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--log-directory", metavar="PATH")
     parser.add_argument("--preferences-file", metavar="PATH")
     parser.add_argument("--logging-config", metavar="PATH")
+    # Optional: a configuration file to open in Configure at startup.
+    # `fim.launcher` passes it for a file dropped onto the executable or
+    # opened with it (**Open with**).
+    parser.add_argument("configuration", nargs="?", metavar="CONFIG")
     return parser
 
 
@@ -11437,6 +11499,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         target=_seed_bundled_examples, name="fim-seed-examples", daemon=True
     ).start()
     api = Api()
+    if arguments.configuration is not None:
+        api.queue_startup_configuration(Path(arguments.configuration))
     window = create_window(api=api)
     logger.info("window created")
     # Before `webview.start()`, not after: a signal delivered while the

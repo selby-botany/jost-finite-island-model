@@ -15,6 +15,11 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   such as a double-clicked Windows launch. On macOS and Linux, native
   faults are also recorded, in `native-faults.log`. See
   [crash reports](doc/fim-logging-design.md#61-crash-reports-and-native-faults).
+- **Open a configuration file by dropping it onto fim.** A single
+  `.yaml` file argument (`fim lou-config.yaml`, `fim-gui lou-config.yaml`,
+  a file dropped onto the Windows executable, or **Open with**) now opens
+  the file in Configure, instead of failing as an unknown command. See
+  the [usage guide](doc/usage.md#desktop-gui-fim-gui).
 - **Error messages stay on screen on Windows.** When `fim.exe` is
   started from File Explorer (double-clicked, a file dropped onto it, or
   **Open with**) and stops with an error, its window now waits for

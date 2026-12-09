@@ -6623,3 +6623,38 @@ def test_only_the_first_ping_logs_the_page_connected_milestone(
     ]
     assert len(milestones) == 1
     assert milestones[0].levelno == logging.INFO
+
+
+def test_a_configuration_given_at_launch_is_taken_once(tmp_path: Path) -> None:
+    """The page gets the launch configuration's form values exactly once."""
+    configuration = tmp_path / "lou-config.yaml"
+    configuration.write_text(
+        cli.STARTER_CONFIG.replace("N: 225", "N: 37"), encoding="utf-8"
+    )
+    api = Api(preferences_path=tmp_path / "preferences.json")
+
+    api.queue_startup_configuration(configuration)
+    first = api.take_startup_configuration()
+    second = api.take_startup_configuration()
+
+    assert first["ok"] is True
+    assert first["label"] == "lou-config"
+    assert first["values"]["N"] == "37"
+    assert "runSettings" in first
+    assert second == {"ok": False, "message": ""}
+    assert api.get_startup_warnings() == []
+
+
+def test_a_configuration_that_does_not_load_becomes_a_startup_warning(
+    tmp_path: Path,
+) -> None:
+    """A bad launch file is reported in the warning banner, not a failed launch."""
+    configuration = tmp_path / "broken.yaml"
+    configuration.write_text("N: [unclosed\n", encoding="utf-8")
+    api = Api(preferences_path=tmp_path / "preferences.json")
+
+    api.queue_startup_configuration(configuration)
+
+    assert api.take_startup_configuration() == {"ok": False, "message": ""}
+    (warning,) = api.get_startup_warnings()
+    assert warning.startswith(f"Could not open {configuration}: ")

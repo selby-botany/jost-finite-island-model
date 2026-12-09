@@ -591,6 +591,10 @@ async function initializeRunView() {
     // correct initial view rather than blocking it from ever rendering
     // -- this only delays the *ready flag*, not the preview above it.
     await window.fim.maybeShowWelcome();
+    // Last, over Home: a configuration file given at launch opens in
+    // Configure (`run-view-controls.js`). Awaited for the same reason
+    // as the calls above.
+    await window.fim.openStartupConfiguration();
     window.__fimRunViewReady = true;
 }
 

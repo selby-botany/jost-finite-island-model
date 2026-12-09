@@ -60,7 +60,9 @@ for what each screen does.
    Get-FileHash .\fim-windows-x64.exe -Algorithm SHA256
    ```
 
-3. Double-click `fim-windows-x64.exe` for the GUI, or use the command line:
+3. Double-click `fim-windows-x64.exe` for the GUI. To open a configuration
+   file in the GUI, drop the `.yaml` file onto `fim-windows-x64.exe`, or
+   right-click the file and choose **Open with**. Or use the command line:
 
    ```powershell
    .\fim-windows-x64.exe init

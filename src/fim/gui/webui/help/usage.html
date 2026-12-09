@@ -1183,6 +1183,13 @@ system's native web view. It uses the same simulation functions and
 both <code>fim</code> and <code>fim-gui</code>. Packaged executables open the GUI with no
 arguments: double-click <code>fim-windows-x64.exe</code> or <code>fim.app</code>, or run
 <code>fim-gui</code>/<code>fim --graphical</code> on Linux.</p>
+<p>To open a configuration file in the GUI, give it as the only argument:
+<code>fim lou-config.yaml</code> or <code>fim-gui lou-config.yaml</code>. On Windows, dropping
+a <code>.yaml</code> file onto the executable, or choosing it with <strong>Open with</strong>,
+does the same. The file opens in a new document on Configure, as
+<strong>File &gt; Open configuration…</strong> would open it. A file that does not load
+is reported in the warning banner. Any other argument, including a
+<code>.yaml</code> path that does not exist, is read as a command.</p>
 <p>The desktop app has its own guide, bundled offline in the app under
 <strong>Help &gt; Desktop help</strong>: the <a href="#" data-fim-help="gui-overview" data-fim-anchor="">desktop app guide</a>. It covers:</p>
 <table>

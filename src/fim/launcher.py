@@ -48,6 +48,9 @@ GUI_FAILURE_EXIT_STATUS = 1
 UNCAUGHT_EXCEPTION_EXIT_STATUS = 1
 # The conventional exit status for a process stopped by Ctrl+C (128 + SIGINT).
 KEYBOARD_INTERRUPT_EXIT_STATUS = 130
+# A single argument with one of these suffixes, naming an existing file,
+# opens that configuration in the GUI (`_configuration_file_argument`).
+CONFIGURATION_FILE_SUFFIXES = frozenset({".yaml", ".yml"})
 HOLD_CONSOLE_PROMPT = (
     "\nfim stopped with an error, shown above. Press Enter to close this window."
 )
@@ -120,6 +123,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif arguments in (["--graphical", "--detach"], ["--detach", "--graphical"]):
         logger.info("dispatching to the GUI (--graphical --detach)")
         result = launch_gui(detach=True)
+    elif (configuration := _configuration_file_argument(arguments)) is not None:
+        # One existing configuration file and nothing else: what Windows
+        # sends when a file is dropped onto the `.exe` or opened with it
+        # (**Open with**), and what a file association would send. Read
+        # as a CLI command, the path is an invalid choice and the window
+        # closes with the error; opening it in the GUI is what was meant.
+        logger.info("dispatching to the GUI with configuration %s", configuration)
+        result = launch_gui(detach=False, configuration=configuration)
     elif "--detach" in arguments and "--graphical" not in arguments:
         # A clear, argparse-style usage error rather than a silent no-op
         # — the same pattern `run`'s existing `--workers`/`--sequential`
@@ -137,6 +148,27 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         result = cli_main(arguments)
     return result
+
+
+def _configuration_file_argument(arguments: Sequence[str]) -> Path | None:
+    """Return the configuration file when it is the only argument.
+
+    Args:
+        arguments: The command-line arguments, excluding the program
+            name.
+
+    Returns:
+        The path when `arguments` is exactly one existing `.yaml` or
+        `.yml` file, else `None`. A path that does not exist, or any
+        other shape, stays a CLI invocation, so `fim init` and
+        `fim run config.yaml` are unaffected.
+    """
+    if len(arguments) != 1:
+        return None
+    candidate = Path(arguments[0])
+    if candidate.suffix.lower() not in CONFIGURATION_FILE_SUFFIXES:
+        return None
+    return candidate if candidate.is_file() else None
 
 
 def _console_closes_with_this_process() -> bool:
@@ -257,7 +289,7 @@ def _hold_console_open_on_failure(status: int) -> None:
         return
 
 
-def launch_gui(*, detach: bool) -> int:
+def launch_gui(*, detach: bool, configuration: Path | None = None) -> int:
     """Start the GUI, either in this process or as a detached one.
 
     "Detached" means started as its own separate, independent process
@@ -279,6 +311,8 @@ def launch_gui(*, detach: bool) -> int:
             backgrounding a command a terminal user typed would be
             more surprising than simply blocking until the window
             closes.
+        configuration: A configuration file to open in Configure once
+            the window is ready (foreground launches only).
 
     Returns:
         0 for a detached launch (the child's own exit status is not
@@ -358,7 +392,7 @@ def launch_gui(*, detach: bool) -> int:
         # launch path with no code here at all, and `fim-gui --root <path>`
         # (a separate, direct entry point) already covers the CLI-flag case
         # for anyone who wants one.
-        return gui_main([])
+        return gui_main([] if configuration is None else [str(configuration)])
     except Exception as error:
         # Deliberately broad: whatever stopped the GUI, a windowed launch
         # has no console to show it, so the botanist gets a report file

@@ -158,6 +158,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_settings_modal`](#gui.test_settings_modal)
   - [`test_shutdown_deadman`](#gui.test_shutdown_deadman)
   - [`test_shutdown_signals`](#gui.test_shutdown_signals)
+  - [`test_startup_configuration`](#gui.test_startup_configuration)
   - [`test_statistics_cell_estimate_screen`](#gui.test_statistics_cell_estimate_screen)
   - [`test_statistics_shown_screen`](#gui.test_statistics_shown_screen)
   - [`test_store`](#gui.test_store)
@@ -2700,6 +2701,41 @@ The packaged executable's `__main__` guard calls `run`, not `main`.
 
 Only `run` holds an Explorer-created console open on failure; a
 guard that called `main` directly would lose that silently.
+
+<a id="test.test_launcher.test_a_single_configuration_file_opens_in_the_gui"></a>
+
+#### [test\_a\_single\_configuration\_file\_opens\_in\_the\_gui](./test_launcher.py#L724)
+
+```python
+def test_a_single_configuration_file_opens_in_the_gui(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
+```
+
+A file dropped onto the executable (or **Open with**) opens in the GUI.
+
+Windows passes the file's path as the only argument; read as a CLI
+command it would be an invalid choice and the window would close.
+
+<a id="test.test_launcher.test_anything_but_one_existing_configuration_file_stays_a_cli_command"></a>
+
+#### [test\_anything\_but\_one\_existing\_configuration\_file\_stays\_a\_cli\_command](./test_launcher.py#L759)
+
+```python
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["missing.yaml"],
+        ["notes.txt"],
+        ["run", "CONFIG"],
+        ["init"],
+    ],
+)
+def test_anything_but_one_existing_configuration_file_stays_a_cli_command(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+        arguments: list[str]) -> None
+```
+
+A missing file, another suffix, or a real command still reaches the CLI.
 
 <a id="test.test_logging_setup"></a>
 
@@ -18619,6 +18655,27 @@ def test_only_the_first_ping_logs_the_page_connected_milestone(
 
 The page reaching the bridge is logged once, as an INFO milestone.
 
+<a id="gui.test_app_api.test_a_configuration_given_at_launch_is_taken_once"></a>
+
+#### [test\_a\_configuration\_given\_at\_launch\_is\_taken\_once](./gui/test_app_api.py#L6628)
+
+```python
+def test_a_configuration_given_at_launch_is_taken_once(tmp_path: Path) -> None
+```
+
+The page gets the launch configuration's form values exactly once.
+
+<a id="gui.test_app_api.test_a_configuration_that_does_not_load_becomes_a_startup_warning"></a>
+
+#### [test\_a\_configuration\_that\_does\_not\_load\_becomes\_a\_startup\_warning](./gui/test_app_api.py#L6648)
+
+```python
+def test_a_configuration_that_does_not_load_becomes_a_startup_warning(
+        tmp_path: Path) -> None
+```
+
+A bad launch file is reported in the warning banner, not a failed launch.
+
 <a id="gui.test_axis_tick_layout_screen"></a>
 
 # [gui.test\_axis\_tick\_layout\_screen](./gui/test_axis_tick_layout_screen.py#L1)
@@ -30598,6 +30655,28 @@ child interpreter, not this test's own process, for the same reason
 `test_shutdown_deadman.py`'s wedged-process test uses one: nothing
 here should risk a real termination signal reaching the process
 running this suite.
+
+<a id="gui.test_startup_configuration"></a>
+
+# [gui.test\_startup\_configuration](./gui/test_startup_configuration.py#L1)
+
+Functional test: a configuration file given at launch opens in Configure.
+
+`fim.launcher` passes a file dropped onto the executable (or opened with
+it) to `fim.gui.app.main`, which queues it on the `Api`
+(`Api.queue_startup_configuration`). The page takes it once its first
+screen is ready (`window.fim.openStartupConfiguration`, called from
+`initializeRunView`) and opens it in a new document on Configure.
+
+<a id="gui.test_startup_configuration.test_a_launch_configuration_opens_in_configure"></a>
+
+#### [test\_a\_launch\_configuration\_opens\_in\_configure](./gui/test_startup_configuration.py#L25)
+
+```python
+def test_a_launch_configuration_opens_in_configure(tmp_path: Path) -> None
+```
+
+The window comes up on Configure, holding the file's values.
 
 <a id="gui.test_statistics_cell_estimate_screen"></a>
 

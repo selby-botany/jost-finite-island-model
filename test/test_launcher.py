@@ -719,3 +719,62 @@ def test_the_module_entry_point_goes_through_run() -> None:
     assert "multiprocessing.freeze_support()" in guard
     assert "raise SystemExit(run())" in guard
     assert guard.index("freeze_support()") < guard.index("SystemExit(run())")
+
+
+def test_a_single_configuration_file_opens_in_the_gui(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A file dropped onto the executable (or **Open with**) opens in the GUI.
+
+    Windows passes the file's path as the only argument; read as a CLI
+    command it would be an invalid choice and the window would close.
+    """
+    configuration = tmp_path / "Lou config.YAML"
+    configuration.write_text(fim.cli.STARTER_CONFIG, encoding="utf-8")
+    received: list[Sequence[str] | None] = []
+
+    def fake_gui_main(argv: Sequence[str] | None = None) -> int:
+        received.append(argv)
+        return 0
+
+    def fail_if_called(argv: Sequence[str] | None = None) -> int:
+        pytest.fail("cli.main was called")
+
+    monkeypatch.setattr(fim.gui.app, "main", fake_gui_main)
+    monkeypatch.setattr(fim.cli, "main", fail_if_called)
+
+    assert launcher.main([str(configuration)]) == 0
+    assert received == [[str(configuration)]]
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["missing.yaml"],
+        ["notes.txt"],
+        ["run", "CONFIG"],
+        ["init"],
+    ],
+)
+def test_anything_but_one_existing_configuration_file_stays_a_cli_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, arguments: list[str]
+) -> None:
+    """A missing file, another suffix, or a real command still reaches the CLI."""
+    (tmp_path / "notes.txt").write_text("not a configuration", encoding="utf-8")
+    (tmp_path / "CONFIG").write_text(fim.cli.STARTER_CONFIG, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    received: list[Sequence[str] | None] = []
+
+    def fake_cli_main(argv: Sequence[str] | None = None) -> int:
+        received.append(argv)
+        return 0
+
+    def fail_if_called(argv: Sequence[str] | None = None) -> int:
+        pytest.fail("gui.app.main was called")
+
+    monkeypatch.setattr(fim.cli, "main", fake_cli_main)
+    monkeypatch.setattr(fim.gui.app, "main", fail_if_called)
+
+    launcher.main(arguments)
+
+    assert received == [arguments]

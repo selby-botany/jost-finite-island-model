@@ -608,6 +608,40 @@ window.fim.saveConfiguration = async function saveConfiguration() {
     await onSaveYamlClicked();
 };
 
+/**
+ * Open the configuration file given at launch, if there is one: a file
+ * dropped onto the executable or opened with it (`fim.launcher`), or
+ * `fim-gui CONFIG`. Called once, by `initializeRunView`, after the
+ * first screen is ready. Opens it in a new document on Configure, the
+ * same way an example loads (`applyLoadedExample`), but without an
+ * example's name, description, or preset title. A file that failed to
+ * load was already reported in the startup warning banner.
+ */
+window.fim.openStartupConfiguration = async function openStartupConfiguration() {
+    const result = await window.pywebview.api.take_startup_configuration();
+    if (!result.ok) {
+        return;
+    }
+    if (window.fim.workspace.documentTabsEnabled()) {
+        window.fim.workspace.createDocument({
+            kind: "draft",
+            label: result.label || "Untitled",
+        });
+    }
+    applyFormValues(result.values);
+    // The file's run settings apply to this run only
+    // (`run-settings-notice.js`); set before revalidating.
+    window.fim.applyLoadedRunSettings(result);
+    if (document.getElementById("screen-configure").hidden) {
+        await window.fim.showConfigureScreen();
+    } else {
+        await revalidate();
+    }
+    if (window.fim.getRunViewState() === "initial") {
+        window.fim.renderInitialPreview();
+    }
+};
+
 async function onCancelClicked() {
     cancelButton.disabled = true;
     // `window.__fimCancelRunSettled`, not only `cancelButton.disabled`

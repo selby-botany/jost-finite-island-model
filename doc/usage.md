@@ -1373,6 +1373,14 @@ both `fim` and `fim-gui`. Packaged executables open the GUI with no
 arguments: double-click `fim-windows-x64.exe` or `fim.app`, or run
 `fim-gui`/`fim --graphical` on Linux.
 
+To open a configuration file in the GUI, give it as the only argument:
+`fim lou-config.yaml` or `fim-gui lou-config.yaml`. On Windows, dropping
+a `.yaml` file onto the executable, or choosing it with **Open with**,
+does the same. The file opens in a new document on Configure, as
+**File > Open configuration…** would open it. A file that does not load
+is reported in the warning banner. Any other argument, including a
+`.yaml` path that does not exist, is read as a command.
+
 The desktop app has its own guide, bundled offline in the app under
 **Help > Desktop help**: the [desktop app guide](gui/README.md). It covers:
 
