@@ -11,6 +11,7 @@
 <li><a href="#closing-the-window">Closing the window</a></li>
 <li><a href="#if-the-window-closes-but-fim-keeps-running">If the window closes but fim keeps running</a></li>
 <li><a href="#settings-were-reset">Settings were reset</a></li>
+<li><a href="#the-app-does-not-open-or-stops-unexpectedly">The app does not open, or stops unexpectedly</a></li>
 <li><a href="#logs-and-diagnostics">Logs and diagnostics</a></li>
 <li><a href="#the-app-does-not-open-on-linux">The app does not open on Linux</a></li>
 </ul>
@@ -131,13 +132,72 @@ seconds, or <code>0</code> to disable the forced exit, before launching:</p>
 defaults, and keeps the invalid file as
 <code>preferences.invalid-&lt;timestamp&gt;.json</code>. See
 <a href="#" data-fim-help="gui-settings" data-fim-anchor="where-preferences-are-stored">where preferences are stored</a>.</p>
+<h2 id="the-app-does-not-open-or-stops-unexpectedly">The app does not open, or stops unexpectedly</h2>
+<p>When fim stops on an error, it shows a message naming a crash report,
+a <code>crash-*.txt</code> file in the <code>logs</code> folder (see
+<a href="#logs-and-diagnostics">logs and diagnostics</a>). Send that file and
+<code>fim.log</code> from the same folder with your problem report. They contain
+the version, your operating system, and the error, but none of your
+results.</p>
+<p>If no window and no message appear:</p>
+<ol>
+<li>
+<p>Wait two minutes. The Windows and Linux executables unpack themselves
+at every start, which can be slow on a busy computer.</p>
+</li>
+<li>
+<p>On Windows, open Task Manager (<strong>Ctrl+Shift+Esc</strong>) and look for <code>fim</code>.
+If it is there, end it before trying again.</p>
+</li>
+<li>
+<p>Look in the <code>logs</code> folder for a <code>crash-*.txt</code> file, even if no message
+appeared.</p>
+</li>
+<li>
+<p>On Windows, start fim from a Command Prompt in the folder that holds
+it, saving everything it prints to a file. Use the file name you
+downloaded:</p>
+<pre><code class="language-text">fim-windows-x64.exe --version
+set FIM_LOG_LEVEL=debug
+fim-windows-x64.exe &gt; fim-startup.txt 2&gt;&amp;1
+</code></pre>
+<p>Send <code>fim-startup.txt</code>, <code>fim.log</code>, and what <code>--version</code> printed. On
+Windows, also check <strong>Windows Security &gt; Virus &amp; threat protection &gt;
+Protection history</strong> for anything that mentions fim.</p>
+</li>
+</ol>
 <h2 id="logs-and-diagnostics">Logs and diagnostics</h2>
 <p>The app writes a rotated log to <code>logs/fim.log</code> under the storage
-location. A double-clicked app or <code>fim --graphical</code> accepts no logging
-flags; set <code>FIM_LOG_LEVEL</code> and <code>FIM_LOG_OPTIONS</code> before launching. They
-correspond to the command line's <code>-l</code> and <code>-L</code>. See the
-<a href="#" data-fim-external="https://github.com/selby-botany/jost-finite-island-model/blob/main/doc/fim-logging-design.md">logging design</a> and
-<a href="#" data-fim-help="usage" data-fim-anchor="global-flags">global flags</a>.</p>
+location: <code>%USERPROFILE%\fim\logs</code> on Windows and <code>~/fim/logs</code> on macOS
+and Linux for a packaged app, unless the storage location was changed.
+The log always records each launch's version and platform, and each
+startup step the desktop app completes. In the log of a launch that
+never showed a window, the last line names the step that failed.</p>
+<p>The same folder holds:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crash-*.txt</code></td>
+<td>One report per unexpected error: version, platform, paths, and the full error</td>
+</tr>
+<tr>
+<td><code>native-faults.log</code></td>
+<td>macOS and Linux only: a crash inside compiled code. On Windows, see Event Viewer, <strong>Windows Logs &gt; Application</strong></td>
+</tr>
+</tbody>
+</table>
+<p>A double-clicked app or <code>fim --graphical</code> accepts no logging flags; set
+<code>FIM_LOG_LEVEL</code> and <code>FIM_LOG_OPTIONS</code> before launching. They correspond
+to the command line's <code>-l</code> and <code>-L</code>. <code>FIM_FAILURE_DIALOG=0</code> turns off
+the message shown when fim stops, for automated launches. See the
+<a href="#" data-fim-external="https://github.com/selby-botany/jost-finite-island-model/blob/main/doc/fim-logging-design.md#61-crash-reports-and-native-faults">logging design</a>
+and <a href="#" data-fim-help="usage" data-fim-anchor="global-flags">global flags</a>.</p>
 <h2 id="the-app-does-not-open-on-linux">The app does not open on Linux</h2>
 <p>The app needs WebKitGTK, a system package most desktop distributions
 already include. See <a href="#" data-fim-external="https://github.com/selby-botany/jost-finite-island-model/blob/main/install/README.md">installation alternatives</a>.</p>

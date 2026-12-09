@@ -12,6 +12,7 @@
 - [Closing the window](#closing-the-window)
 - [If the window closes but fim keeps running](#if-the-window-closes-but-fim-keeps-running)
 - [Settings were reset](#settings-were-reset)
+- [The app does not open, or stops unexpectedly](#the-app-does-not-open-or-stops-unexpectedly)
 - [Logs and diagnostics](#logs-and-diagnostics)
 - [The app does not open on Linux](#the-app-does-not-open-on-linux)
 
@@ -137,14 +138,59 @@ defaults, and keeps the invalid file as
 `preferences.invalid-<timestamp>.json`. See
 [where preferences are stored](settings.md#where-preferences-are-stored).
 
+## The app does not open, or stops unexpectedly
+
+When fim stops on an error, it shows a message naming a crash report,
+a `crash-*.txt` file in the `logs` folder (see
+[logs and diagnostics](#logs-and-diagnostics)). Send that file and
+`fim.log` from the same folder with your problem report. They contain
+the version, your operating system, and the error, but none of your
+results.
+
+If no window and no message appear:
+
+1. Wait two minutes. The Windows and Linux executables unpack themselves
+   at every start, which can be slow on a busy computer.
+2. On Windows, open Task Manager (**Ctrl+Shift+Esc**) and look for `fim`.
+   If it is there, end it before trying again.
+3. Look in the `logs` folder for a `crash-*.txt` file, even if no message
+   appeared.
+4. On Windows, start fim from a Command Prompt in the folder that holds
+   it, saving everything it prints to a file. Use the file name you
+   downloaded:
+
+   ```text
+   fim-windows-x64.exe --version
+   set FIM_LOG_LEVEL=debug
+   fim-windows-x64.exe > fim-startup.txt 2>&1
+   ```
+
+   Send `fim-startup.txt`, `fim.log`, and what `--version` printed. On
+   Windows, also check **Windows Security > Virus & threat protection >
+   Protection history** for anything that mentions fim.
+
 ## Logs and diagnostics
 
 The app writes a rotated log to `logs/fim.log` under the storage
-location. A double-clicked app or `fim --graphical` accepts no logging
-flags; set `FIM_LOG_LEVEL` and `FIM_LOG_OPTIONS` before launching. They
-correspond to the command line's `-l` and `-L`. See the
-[logging design](../fim-logging-design.md) and
-[global flags](../usage.md#global-flags).
+location: `%USERPROFILE%\fim\logs` on Windows and `~/fim/logs` on macOS
+and Linux for a packaged app, unless the storage location was changed.
+The log always records each launch's version and platform, and each
+startup step the desktop app completes. In the log of a launch that
+never showed a window, the last line names the step that failed.
+
+The same folder holds:
+
+| File | Contents |
+|---|---|
+| `crash-*.txt` | One report per unexpected error: version, platform, paths, and the full error |
+| `native-faults.log` | macOS and Linux only: a crash inside compiled code. On Windows, see Event Viewer, **Windows Logs > Application** |
+
+A double-clicked app or `fim --graphical` accepts no logging flags; set
+`FIM_LOG_LEVEL` and `FIM_LOG_OPTIONS` before launching. They correspond
+to the command line's `-l` and `-L`. `FIM_FAILURE_DIALOG=0` turns off
+the message shown when fim stops, for automated launches. See the
+[logging design](../fim-logging-design.md#61-crash-reports-and-native-faults)
+and [global flags](../usage.md#global-flags).
 
 ## The app does not open on Linux
 
