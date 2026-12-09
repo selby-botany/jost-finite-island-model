@@ -34,7 +34,7 @@ import pytest
 import fim.cli
 import fim.gui.app
 import fim.gui.job_worker
-from fim import launcher
+from fim import crash_reports, launcher, logging_setup
 
 
 @pytest.fixture(autouse=True)
@@ -48,6 +48,22 @@ def _isolate_logging(log_isolation: None) -> None:
     (`fim.cli.main`/`fim.gui.app.main`/`subprocess.Popen`/
     `multiprocessing.freeze_support`).
     """
+
+
+@pytest.fixture(autouse=True)
+def _record_crash_hook_installs(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Replace `fim.crash_reports.install` with a recorder in every test here.
+
+    The real one replaces `sys.excepthook`/`threading.excepthook` and
+    enables `faulthandler`, which would override pytest's own for the
+    rest of the session. `test/test_crash_reports.py` covers it.
+
+    Returns:
+        One `"install"` entry per call, in call order.
+    """
+    calls: list[str] = []
+    monkeypatch.setattr(crash_reports, "install", lambda: calls.append("install"))
+    return calls
 
 
 def test_launcher_dispatches_empty_argv_to_the_gui(
@@ -470,3 +486,29 @@ def test_launcher_frees_the_console_only_on_win32(
     launcher.main([])
 
     assert calls == [None]
+
+
+def test_launcher_installs_crash_hooks_before_anything_else(
+    monkeypatch: pytest.MonkeyPatch, _record_crash_hook_installs: list[str]
+) -> None:
+    """Crash hooks go in before logging setup, which can itself fail.
+
+    A GUI launch has no usable stderr, so an exception raised by logging
+    setup or by any dispatch branch must already find the hooks in
+    place.
+    """
+    order = _record_crash_hook_installs
+
+    def fake_configure(*_args: object, **_kwargs: object) -> None:
+        order.append("configure")
+
+    def fake_gui_main(argv: Sequence[str] | None = None) -> int:
+        order.append("gui")
+        return 0
+
+    monkeypatch.setattr(logging_setup, "configure", fake_configure)
+    monkeypatch.setattr(fim.gui.app, "main", fake_gui_main)
+
+    launcher.main([])
+
+    assert order == ["install", "configure", "gui"]

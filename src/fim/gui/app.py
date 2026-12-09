@@ -42,8 +42,8 @@ import yaml
 from webview.menu import Menu, MenuAction, MenuSeparator
 
 from fim import __version__ as fim_version
+from fim import crash_reports, group_lifecycle, logging_setup, paths, update
 from fim import dev_commit as fim_dev_commit
-from fim import group_lifecycle, logging_setup, paths, update
 from fim.cli import load_config
 from fim.config.defaults import DEFAULT_SWEEP_MAX_ATTEMPTS
 from fim.config.expert import describe_expert_settings
@@ -11375,6 +11375,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         process with `_SHUTDOWN_DEADMAN_EXIT_CODE` instead (see
         `_start_shutdown_deadman`).
     """
+    # Idempotent; already done when reached through `fim.launcher`, but
+    # a direct `fim-gui` launch reaches this function first.
+    crash_reports.install()
     arguments = _gui_argument_parser().parse_args(argv)
     if arguments.root is not None:
         paths.set_root_override(Path(arguments.root))

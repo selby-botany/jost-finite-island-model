@@ -8,6 +8,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **Crash reports.** An unexpected error, in any thread, now writes a
+  `crash-*.txt` report beside `fim.log`. The report starts with the
+  version, platform, and paths, followed by the full traceback, so a
+  failure leaves evidence even when there is no console to show it,
+  such as a double-clicked Windows launch. On macOS and Linux, native
+  faults are also recorded, in `native-faults.log`. See
+  [crash reports](doc/fim-logging-design.md#61-crash-reports-and-native-faults).
 - **GUI-first desktop Help.** Help now opens a topic list instead of the
   command-line reference. A new [desktop app guide](doc/gui/README.md)
   covers each screen, with an

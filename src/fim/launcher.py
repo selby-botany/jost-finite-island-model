@@ -38,7 +38,7 @@ from pathlib import Path
 
 import yaml
 
-from fim import logging_setup
+from fim import crash_reports, logging_setup
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +63,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         The dispatched entry point's own process-style exit status.
     """
+    # First, before anything that can fail: a GUI launch loses stderr
+    # (`launch_gui`'s `FreeConsole()`, or a Finder/Start-menu launch
+    # with no terminal at all), so an uncaught exception must reach a
+    # file instead (`fim.crash_reports`).
+    crash_reports.install()
     # Configured from the environment, not a flag of this module's own:
     # this dispatcher is reached by every invocation, GUI or CLI alike,
     # before either front end's own argument parsing (`fim.cli`'s `-l`/

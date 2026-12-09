@@ -203,6 +203,13 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
   * [degenerate\_share](#fim.convergence.window_statistics.degenerate_share)
   * [select\_form](#fim.convergence.window_statistics.select_form)
   * [value\_of\_means\_statistics](#fim.convergence.window_statistics.value_of_means_statistics)
+* [fim.crash\_reports](#fim.crash_reports)
+  * [build\_identity](#fim.crash_reports.build_identity)
+  * [format\_report](#fim.crash_reports.format_report)
+  * [identity\_line](#fim.crash_reports.identity_line)
+  * [install](#fim.crash_reports.install)
+  * [report\_directory](#fim.crash_reports.report_directory)
+  * [write\_crash\_report](#fim.crash_reports.write_crash_report)
 * [fim.engine](#fim.engine)
 * [fim.engine.api](#fim.engine.api)
   * [simulate\_params](#fim.engine.api.simulate_params)
@@ -5568,6 +5575,172 @@ accounted for.
   A `WindowStatistics` whose `mean` is the estimate, or `None` when the
   window is shorter than `MINIMUM_WINDOW_VALUES`, the series differ in
   length, or `f` is undefined at the means.
+
+<a id="fim.crash_reports"></a>
+
+# [fim.crash\_reports](./crash_reports.py#L1)
+
+Make every unexpected failure leave a report a botanist can send.
+
+A double-clicked GUI launch on Windows has no console (`fim.launcher`
+calls `FreeConsole()` first), and a Finder, Dock, or Start-menu launch
+discards stderr on every platform. A traceback printed only to stderr
+is therefore lost for exactly the user least able to reproduce it under
+a terminal. This module routes it to files instead:
+
+- every uncaught exception, in the main thread or any other, becomes a
+  self-contained `crash-YYYYMMDD-HHMMSS-<pid>.txt` beside `fim.log`,
+  headed by the build and platform identity, and is copied into
+  `fim.log` itself;
+- native faults (a segfault in a compiled extension) are dumped by
+  `faulthandler` into `native-faults.log` in the same directory, on
+  macOS and Linux.
+
+Support analysis: `20261209-claude-opus-5-5-fim-support-analysis.md`
+(`selby/restricted`), P0 item 1.
+
+<a id="fim.crash_reports.build_identity"></a>
+
+#### [build\_identity](./crash_reports.py#L50)
+
+```python
+def build_identity() -> list[tuple[str, str]]
+```
+
+Describe this build and platform, one labeled fact per entry.
+
+Every fact is gathered independently and degrades to an
+`unavailable (...)` value rather than raising: this runs while
+something has already gone wrong.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  `(label, value)` pairs in report order.
+
+<a id="fim.crash_reports.format_report"></a>
+
+#### [format\_report](./crash_reports.py#L93)
+
+```python
+def format_report(exc_type: type[BaseException], exc_value: BaseException,
+                  exc_traceback: TracebackType | None, *, where: str) -> str
+```
+
+Render one crash report: a timestamped identity header, then the traceback.
+
+**Arguments**:
+
+- `exc_type` - The exception's class.
+- `exc_value` - The exception.
+- `exc_traceback` - Its traceback, if any.
+- `where` - Where it happened, in words ("the main thread",
+  "thread fim-seed-examples").
+
+
+**Returns**:
+
+  The report text, newline-terminated.
+
+<a id="fim.crash_reports.identity_line"></a>
+
+#### [identity\_line](./crash_reports.py#L127)
+
+```python
+def identity_line() -> str
+```
+
+Summarize the build and platform in one log-friendly line.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  For example `fim 1.2.0 (packaged) on Windows-10-10.0.19045-SP0
+  AMD64, Python 3.12.7`.
+
+<a id="fim.crash_reports.install"></a>
+
+#### [install](./crash_reports.py#L144)
+
+```python
+def install() -> None
+```
+
+Route uncaught exceptions and native faults to report files.
+
+Idempotent: a second call never wraps this module's own hooks
+around themselves. Each original hook still runs after the report
+is written, so a terminal user sees the usual traceback too.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  None
+
+<a id="fim.crash_reports.report_directory"></a>
+
+#### [report\_directory](./crash_reports.py#L167)
+
+```python
+def report_directory() -> Path
+```
+
+Return the directory crash reports are written to: `fim.log`'s own.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  The default log file's parent directory (`fim.paths.
+  default_log_file`), so `FIM_HOME`, `FIM_LOG_DIRECTORY`, and
+  the packaged-build home fallback all apply.
+
+<a id="fim.crash_reports.write_crash_report"></a>
+
+#### [write\_crash\_report](./crash_reports.py#L181)
+
+```python
+def write_crash_report(exc_type: type[BaseException],
+                       exc_value: BaseException,
+                       exc_traceback: TracebackType | None,
+                       *,
+                       where: str,
+                       directory: Path | None = None) -> Path | None
+```
+
+Write one crash report file and copy the traceback into `fim.log`.
+
+Tries the log directory first, then `<temp>/fim`, so a log
+directory that cannot be written still leaves a report somewhere.
+Never raises.
+
+**Arguments**:
+
+- `exc_type` - The exception's class.
+- `exc_value` - The exception.
+- `exc_traceback` - Its traceback, if any.
+- `where` - Where it happened, in words (see `format_report`).
+- `directory` - Overrides the first directory tried.
+
+
+**Returns**:
+
+  The report's path, or `None` if no directory accepted it.
 
 <a id="fim.engine"></a>
 
@@ -18298,7 +18471,7 @@ through to the unmodified CLI parser.
 
 <a id="fim.launcher.launch_gui"></a>
 
-#### [launch\_gui](./launcher.py#L122)
+#### [launch\_gui](./launcher.py#L127)
 
 ```python
 def launch_gui(*, detach: bool) -> int

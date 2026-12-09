@@ -14,6 +14,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_configuration_doc_index`](#test.test_configuration_doc_index)
   - [`test_constants`](#test.test_constants)
   - [`test_convergence_docs`](#test.test_convergence_docs)
+  - [`test_crash_reports`](#test.test_crash_reports)
   - [`test_doc_examples`](#test.test_doc_examples)
   - [`test_doc_snippets`](#test.test_doc_snippets)
   - [`test_example_artifacts`](#test.test_example_artifacts)
@@ -1083,6 +1084,182 @@ def test_docs_state_the_shipped_burn_in_and_cap_formulas(
 
 The formulas in the docs match `fim.convergence.defaults`.
 
+<a id="test.test_crash_reports"></a>
+
+# [test.test\_crash\_reports](./test_crash_reports.py#L1)
+
+Unit tests for `fim.crash_reports`: crash capture to files.
+
+Every test redirects the log directory into `tmp_path` and restores
+`sys.excepthook`, `threading.excepthook`, and the module's own saved
+hooks afterward, so no test leaves a real hook, a real report, or an
+enabled `faulthandler` behind. Wall-clock time is pinned wherever a
+file name depends on it, so each test is a pure function of its commit.
+
+<a id="test.test_crash_reports._FixedDatetime"></a>
+
+## [\_FixedDatetime Objects](./test_crash_reports.py#L33)
+
+```python
+class _FixedDatetime(real_dt.datetime)
+```
+
+A `datetime` whose `now()` always returns `_FIXED_NOW`.
+
+<a id="test.test_crash_reports._FixedDatetime.now"></a>
+
+#### [now](./test_crash_reports.py#L37)
+
+```python
+@classmethod
+def now(cls, tz: real_dt.tzinfo | None = None) -> _FixedDatetime
+```
+
+Return the pinned instant, ignoring the real clock.
+
+<a id="test.test_crash_reports.log_directory"></a>
+
+#### [log\_directory](./test_crash_reports.py#L43)
+
+```python
+@pytest.fixture
+def log_directory(tmp_path: Path,
+                  monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]
+```
+
+Point the log directory at `tmp_path`, and isolate every hook.
+
+**Yields**:
+
+  The redirected log directory (not yet created).
+
+<a id="test.test_crash_reports.no_faulthandler"></a>
+
+#### [no\_faulthandler](./test_crash_reports.py#L70)
+
+```python
+@pytest.fixture
+def no_faulthandler(monkeypatch: pytest.MonkeyPatch) -> list[object]
+```
+
+Record `faulthandler.enable` calls instead of replacing pytest's own.
+
+**Returns**:
+
+  The `file=` argument of every recorded call.
+
+<a id="test.test_crash_reports.test_a_crash_report_carries_the_identity_header_and_traceback"></a>
+
+#### [test\_a\_crash\_report\_carries\_the\_identity\_header\_and\_traceback](./test_crash_reports.py#L97)
+
+```python
+def test_a_crash_report_carries_the_identity_header_and_traceback(
+        log_directory: Path) -> None
+```
+
+The report names where it happened, the build, and the full traceback.
+
+<a id="test.test_crash_reports.test_two_reports_in_the_same_second_never_overwrite_each_other"></a>
+
+#### [test\_two\_reports\_in\_the\_same\_second\_never\_overwrite\_each\_other](./test_crash_reports.py#L120)
+
+```python
+def test_two_reports_in_the_same_second_never_overwrite_each_other(
+        log_directory: Path) -> None
+```
+
+Exclusive creation gives the second report a counter suffix.
+
+<a id="test.test_crash_reports.test_an_unwritable_log_directory_falls_back_to_the_temp_directory"></a>
+
+#### [test\_an\_unwritable\_log\_directory\_falls\_back\_to\_the\_temp\_directory](./test_crash_reports.py#L146)
+
+```python
+def test_an_unwritable_log_directory_falls_back_to_the_temp_directory(
+        log_directory: Path, tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A log directory that cannot be created still leaves a report somewhere.
+
+<a id="test.test_crash_reports.test_one_unreadable_fact_does_not_cost_the_rest_of_the_identity"></a>
+
+#### [test\_one\_unreadable\_fact\_does\_not\_cost\_the\_rest\_of\_the\_identity](./test_crash_reports.py#L166)
+
+```python
+def test_one_unreadable_fact_does_not_cost_the_rest_of_the_identity(
+        log_directory: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A fact that raises is reported as unavailable; the others survive.
+
+<a id="test.test_crash_reports.test_install_chains_to_the_original_hook_and_is_idempotent"></a>
+
+#### [test\_install\_chains\_to\_the\_original\_hook\_and\_is\_idempotent](./test_crash_reports.py#L184)
+
+```python
+def test_install_chains_to_the_original_hook_and_is_idempotent(
+        log_directory: Path, no_faulthandler: list[object]) -> None
+```
+
+The report is written once, then the original hook still runs, once.
+
+<a id="test.test_crash_reports.test_a_keyboard_interrupt_gets_no_crash_report"></a>
+
+#### [test\_a\_keyboard\_interrupt\_gets\_no\_crash\_report](./test_crash_reports.py#L199)
+
+```python
+def test_a_keyboard_interrupt_gets_no_crash_report(
+        log_directory: Path, no_faulthandler: list[object]) -> None
+```
+
+Stopping with Ctrl+C is the user's request, not a defect.
+
+<a id="test.test_crash_reports.test_an_exception_in_another_thread_is_reported_with_its_name"></a>
+
+#### [test\_an\_exception\_in\_another\_thread\_is\_reported\_with\_its\_name](./test_crash_reports.py#L213)
+
+```python
+def test_an_exception_in_another_thread_is_reported_with_its_name(
+        log_directory: Path, no_faulthandler: list[object]) -> None
+```
+
+`threading.excepthook` names the thread, then defers to the original.
+
+<a id="test.test_crash_reports.test_the_traceback_reaches_fim_log_but_not_the_stream_handler"></a>
+
+#### [test\_the\_traceback\_reaches\_fim\_log\_but\_not\_the\_stream\_handler](./test_crash_reports.py#L237)
+
+```python
+def test_the_traceback_reaches_fim_log_but_not_the_stream_handler(
+        log_directory: Path, log_isolation: None,
+        capsys: pytest.CaptureFixture[str]) -> None
+```
+
+`fim.log` gets the traceback; stderr is left to the original hook.
+
+<a id="test.test_crash_reports.test_native_faults_are_logged_beside_fim_log_except_on_windows"></a>
+
+#### [test\_native\_faults\_are\_logged\_beside\_fim\_log\_except\_on\_windows](./test_crash_reports.py#L262)
+
+```python
+def test_native_faults_are_logged_beside_fim_log_except_on_windows(
+        log_directory: Path, no_faulthandler: list[object],
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+`faulthandler` writes to `native-faults.log` on macOS and Linux only.
+
+<a id="test.test_crash_reports.test_the_identity_line_names_version_build_and_platform"></a>
+
+#### [test\_the\_identity\_line\_names\_version\_build\_and\_platform](./test_crash_reports.py#L279)
+
+```python
+def test_the_identity_line_names_version_build_and_platform() -> None
+```
+
+One log line identifies the build for any later support report.
+
 <a id="test.test_doc_examples"></a>
 
 # [test.test\_doc\_examples](./test_doc_examples.py#L1)
@@ -2026,7 +2203,7 @@ against.
 
 <a id="test.test_launcher.test_launcher_dispatches_empty_argv_to_the_gui"></a>
 
-#### [test\_launcher\_dispatches\_empty\_argv\_to\_the\_gui](./test_launcher.py#L53)
+#### [test\_launcher\_dispatches\_empty\_argv\_to\_the\_gui](./test_launcher.py#L69)
 
 ```python
 def test_launcher_dispatches_empty_argv_to_the_gui(
@@ -2037,7 +2214,7 @@ Zero arguments launches the GUI, never the CLI parser.
 
 <a id="test.test_launcher.test_launcher_dispatches_empty_sys_argv_to_the_gui"></a>
 
-#### [test\_launcher\_dispatches\_empty\_sys\_argv\_to\_the\_gui](./test_launcher.py#L79)
+#### [test\_launcher\_dispatches\_empty\_sys\_argv\_to\_the\_gui](./test_launcher.py#L95)
 
 ```python
 def test_launcher_dispatches_empty_sys_argv_to_the_gui(
@@ -2048,7 +2225,7 @@ def test_launcher_dispatches_empty_sys_argv_to_the_gui(
 
 <a id="test.test_launcher.test_launcher_dispatches_nonempty_argv_to_cli_main_unchanged"></a>
 
-#### [test\_launcher\_dispatches\_nonempty\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L107)
+#### [test\_launcher\_dispatches\_nonempty\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L123)
 
 ```python
 @pytest.mark.parametrize(
@@ -2071,7 +2248,7 @@ the GUI must never be a side effect of a CLI-shaped invocation.
 
 <a id="test.test_launcher.test_launcher_graphical_alone_launches_the_gui_in_the_foreground"></a>
 
-#### [test\_launcher\_graphical\_alone\_launches\_the\_gui\_in\_the\_foreground](./test_launcher.py#L134)
+#### [test\_launcher\_graphical\_alone\_launches\_the\_gui\_in\_the\_foreground](./test_launcher.py#L150)
 
 ```python
 def test_launcher_graphical_alone_launches_the_gui_in_the_foreground(
@@ -2082,7 +2259,7 @@ def test_launcher_graphical_alone_launches_the_gui_in_the_foreground(
 
 <a id="test.test_launcher.test_launcher_dispatches_internal_gui_jobs_to_the_worker"></a>
 
-#### [test\_launcher\_dispatches\_internal\_gui\_jobs\_to\_the\_worker](./test_launcher.py#L156)
+#### [test\_launcher\_dispatches\_internal\_gui\_jobs\_to\_the\_worker](./test_launcher.py#L172)
 
 ```python
 def test_launcher_dispatches_internal_gui_jobs_to_the_worker(
@@ -2093,7 +2270,7 @@ The hidden worker flag never reaches the public CLI parser.
 
 <a id="test.test_launcher.test_launcher_graphical_detach_spawns_a_detached_subprocess_when_frozen"></a>
 
-#### [test\_launcher\_graphical\_detach\_spawns\_a\_detached\_subprocess\_when\_frozen](./test_launcher.py#L184)
+#### [test\_launcher\_graphical\_detach\_spawns\_a\_detached\_subprocess\_when\_frozen](./test_launcher.py#L200)
 
 ```python
 @pytest.mark.parametrize(
@@ -2115,7 +2292,7 @@ child would reach it.
 
 <a id="test.test_launcher.test_launcher_graphical_detach_relaunches_via_python_module_when_not_frozen"></a>
 
-#### [test\_launcher\_graphical\_detach\_relaunches\_via\_python\_module\_when\_not\_frozen](./test_launcher.py#L223)
+#### [test\_launcher\_graphical\_detach\_relaunches\_via\_python\_module\_when\_not\_frozen](./test_launcher.py#L239)
 
 ```python
 def test_launcher_graphical_detach_relaunches_via_python_module_when_not_frozen(
@@ -2136,7 +2313,7 @@ running these tests.
 
 <a id="test.test_launcher.test_launcher_bare_detach_is_a_usage_error"></a>
 
-#### [test\_launcher\_bare\_detach\_is\_a\_usage\_error](./test_launcher.py#L262)
+#### [test\_launcher\_bare\_detach\_is\_a\_usage\_error](./test_launcher.py#L278)
 
 ```python
 def test_launcher_bare_detach_is_a_usage_error(
@@ -2148,7 +2325,7 @@ def test_launcher_bare_detach_is_a_usage_error(
 
 <a id="test.test_launcher.test_launcher_rejects_a_malformed_fim_log_level"></a>
 
-#### [test\_launcher\_rejects\_a\_malformed\_fim\_log\_level](./test_launcher.py#L283)
+#### [test\_launcher\_rejects\_a\_malformed\_fim\_log\_level](./test_launcher.py#L299)
 
 ```python
 def test_launcher_rejects_a_malformed_fim_log_level(
@@ -2165,7 +2342,7 @@ before either dispatch branch runs.
 
 <a id="test.test_launcher.test_launcher_honors_fim_logging_config_over_fim_log_level"></a>
 
-#### [test\_launcher\_honors\_fim\_logging\_config\_over\_fim\_log\_level](./test_launcher.py#L302)
+#### [test\_launcher\_honors\_fim\_logging\_config\_over\_fim\_log\_level](./test_launcher.py#L318)
 
 ```python
 def test_launcher_honors_fim_logging_config_over_fim_log_level(
@@ -2186,7 +2363,7 @@ before this stub was added.
 
 <a id="test.test_launcher.test_launcher_reports_a_missing_fim_logging_config_file"></a>
 
-#### [test\_launcher\_reports\_a\_missing\_fim\_logging\_config\_file](./test_launcher.py#L352)
+#### [test\_launcher\_reports\_a\_missing\_fim\_logging\_config\_file](./test_launcher.py#L368)
 
 ```python
 def test_launcher_reports_a_missing_fim_logging_config_file(
@@ -2198,7 +2375,7 @@ A `FIM_LOGGING_CONFIG` naming a missing file fails before any dispatch.
 
 <a id="test.test_launcher.test_launcher_dispatches_nonempty_sys_argv_to_cli_main_unchanged"></a>
 
-#### [test\_launcher\_dispatches\_nonempty\_sys\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L366)
+#### [test\_launcher\_dispatches\_nonempty\_sys\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L382)
 
 ```python
 def test_launcher_dispatches_nonempty_sys_argv_to_cli_main_unchanged(
@@ -2209,7 +2386,7 @@ def test_launcher_dispatches_nonempty_sys_argv_to_cli_main_unchanged(
 
 <a id="test.test_launcher.test_module_main_guard_calls_freeze_support_before_dispatching"></a>
 
-#### [test\_module\_main\_guard\_calls\_freeze\_support\_before\_dispatching](./test_launcher.py#L390)
+#### [test\_module\_main\_guard\_calls\_freeze\_support\_before\_dispatching](./test_launcher.py#L406)
 
 ```python
 @pytest.mark.filterwarnings("ignore::RuntimeWarning")
@@ -2247,7 +2424,7 @@ bug -- `main()` first -- would be caught either way).
 
 <a id="test.test_launcher.test_launcher_frees_the_console_only_on_win32"></a>
 
-#### [test\_launcher\_frees\_the\_console\_only\_on\_win32](./test_launcher.py#L443)
+#### [test\_launcher\_frees\_the\_console\_only\_on\_win32](./test_launcher.py#L459)
 
 ```python
 def test_launcher_frees_the_console_only_on_win32(
@@ -2259,6 +2436,22 @@ The Windows-only `FreeConsole` mechanic fires only for `sys.platform == "win32"`
 `ctypes.windll` does not exist on this (non-Windows) test platform,
 so it is faked in with `raising=False` rather than patched onto the
 real attribute.
+
+<a id="test.test_launcher.test_launcher_installs_crash_hooks_before_anything_else"></a>
+
+#### [test\_launcher\_installs\_crash\_hooks\_before\_anything\_else](./test_launcher.py#L491)
+
+```python
+def test_launcher_installs_crash_hooks_before_anything_else(
+        monkeypatch: pytest.MonkeyPatch,
+        _record_crash_hook_installs: list[str]) -> None
+```
+
+Crash hooks go in before logging setup, which can itself fail.
+
+A GUI launch has no usable stderr, so an exception raised by logging
+setup or by any dispatch branch must already find the hooks in
+place.
 
 <a id="test.test_logging_setup"></a>
 

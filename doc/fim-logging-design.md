@@ -184,6 +184,33 @@ Path resolution is covered by `test/test_paths.py`.
 The stream handler targets stderr, preserving stdout for CLI progress
 and results (§2).
 
+### 6.1 Crash reports and native faults
+
+A GUI launch has no usable stderr: on Windows `fim.launcher` detaches
+the console with `FreeConsole()`, and a Finder, Dock, or Start-menu
+launch discards stderr on every platform. `fim.crash_reports.install()`
+therefore runs first in `fim.launcher.main` (and in `fim.gui.app.main`,
+for a direct `fim-gui` launch), before logging setup, and routes
+failures to the log directory instead:
+
+| File | Written when | Contents |
+|---|---|---|
+| `crash-YYYYMMDD-HHMMSS-<pid>.txt` | An exception is uncaught, in the main thread (`sys.excepthook`) or any other (`threading.excepthook`) | Time, where it happened, version, packaged or source build, platform, machine, Python, executable, arguments, working directory, process ID, log and results directories, every `FIM_*` environment variable, then the full traceback |
+| `fim.log` | Same | One `CRITICAL` record naming the report, with the traceback. Written to file handlers only: the original hook still prints the traceback to stderr |
+| `native-faults.log` | A native fault (`faulthandler`), on macOS and Linux | The Python stack of every thread |
+
+Each original hook still runs after the report is written, so a
+terminal user sees the usual traceback and a one-line pointer to the
+report. A `KeyboardInterrupt` gets no report. If the log directory
+cannot be written, the report goes to `<temp>/fim/` instead.
+
+`faulthandler` stays off on Windows. pywebview reaches WebView2 through
+the .NET runtime (`pythonnet`), which raises and handles SEH exceptions
+during normal operation. `faulthandler` would report each one as a
+"Windows fatal exception", so the file would fill with false alarms.
+Windows records real native crashes in Event Viewer (**Windows Logs ›
+Application**).
+
 ## 7. Format
 
 File handler default: `%(asctime)s %(levelname)-8s %(name)s: %(message)s`
