@@ -166,6 +166,7 @@ import pytest
 import webview
 from conftest import poll_or_fail, wait_or_fail
 
+from fim import crash_reports
 from fim import paths as paths_module
 from fim.examples import seed as seed_module
 from fim.gui import app as app_module
@@ -1062,6 +1063,19 @@ def _isolate_logging(log_isolation: None) -> None:
     `create_window()`/`webview.start()` directly, never `main()`), but
     this stays package-wide so that stays true for any future test too.
     """
+
+
+@pytest.fixture(autouse=True)
+def _stub_crash_hook_install(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep `fim.gui.app.main` from installing real crash hooks.
+
+    The real `fim.crash_reports.install` replaces `sys.excepthook`/
+    `threading.excepthook` and enables `faulthandler` on a file under
+    the test's log directory, overriding pytest's own `faulthandler`
+    for the rest of the session and leaving that file open.
+    `test/test_crash_reports.py` covers it.
+    """
+    monkeypatch.setattr(crash_reports, "install", lambda: None)
 
 
 @pytest.fixture(autouse=True)

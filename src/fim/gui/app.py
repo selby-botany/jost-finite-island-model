@@ -2196,6 +2196,9 @@ class Api:
         preferences, warning = load_preferences(self._preferences_path)
         self._preferences: GuiPreferences = preferences
         self._startup_warnings: list[str] = [warning] if warning is not None else []
+        # Set by the first `ping`, which the page sends once it has
+        # loaded and reached the bridge: the last INFO startup milestone.
+        self._page_connected = False
         # A saved Settings run default that no longer validates (a range
         # tightened since it was saved, or a hand-edited file) is not
         # used, but it is reported here rather than dropped unseen
@@ -8523,7 +8526,13 @@ class Api:
         The walking skeleton's first proof: nothing about pywebview's
         window/bridge wiring is broken in this exact packaging/hosting
         context, before any real screen is built on top of it.
+
+        The first call is also the last INFO startup milestone: the page
+        loaded and reached Python.
         """
+        if not self._page_connected:
+            self._page_connected = True
+            logger.info("the page connected to the bridge")
         return "pong"
 
     @_log_bridge_call
@@ -11402,7 +11411,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"fim: error: {error}", file=sys.stderr)
         return 2
     _apply_saved_results_location_override()
+    # INFO startup milestones (the file handler always records INFO):
+    # in a short log from a launch that never showed a window, the last
+    # of these names the step that failed.
     logger.info("starting fim %s", _version_display())
+    logger.info(
+        "results directory %s; preferences %s",
+        paths.results_directory(),
+        preferences_file_path(),
+    )
     # Backgrounded, not awaited: seeding every bundled example (one
     # bundle-vs-already-seeded byte comparison per file, dozens of
     # replicates deep for a batch example) previously ran synchronously
@@ -11421,12 +11438,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     ).start()
     api = Api()
     window = create_window(api=api)
+    logger.info("window created")
     # Before `webview.start()`, not after: a signal delivered while the
     # native event loop is still starting up must reach a real handler,
     # not the OS's own default (immediate, code-free termination) —
     # `_install_shutdown_signal_handlers`'s own docstring has the full
     # rationale.
     _install_shutdown_signal_handlers(api, shutdown_timeout())
+    logger.info("starting the window event loop")
     webview.start(menu=_build_menu(window, api.request_close))
     logger.info("window closed")
     # Armed only now, after the window has closed: the timer's budget

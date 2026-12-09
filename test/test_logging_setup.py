@@ -228,6 +228,48 @@ def test_configure_file_level_and_stream_level_override_independently(
     assert logger.level == logging.DEBUG
 
 
+def test_configure_file_handler_records_at_least_info_by_default(
+    tmp_path: Path,
+) -> None:
+    """The file keeps INFO startup milestones even at the default `warning`.
+
+    The stream handler keeps the requested level exactly; only the file,
+    the support record for a launch with no terminal, gets the floor.
+    """
+    log_file = tmp_path / "fim.log"
+    logging_setup.configure("warning", {"file": str(log_file)})
+    logging.getLogger("fim.test_logging_setup").info("startup milestone")
+
+    logger = logging.getLogger(logging_setup.LOGGER_NAME)
+    levels = {type(handler): handler.level for handler in logger.handlers}
+    assert levels[logging.handlers.RotatingFileHandler] == logging.INFO
+    assert levels[logging.StreamHandler] == logging.WARNING
+    assert "startup milestone" in log_file.read_text(encoding="utf-8")
+
+
+def test_configure_file_floor_never_hides_a_more_verbose_level(
+    tmp_path: Path,
+) -> None:
+    """`-l debug` still reaches the file in full; `file_level` still wins."""
+    log_file = tmp_path / "fim.log"
+    logging_setup.configure("debug", {"file": str(log_file)})
+    logger = logging.getLogger(logging_setup.LOGGER_NAME)
+    file_handler = next(
+        handler
+        for handler in logger.handlers
+        if isinstance(handler, logging.handlers.RotatingFileHandler)
+    )
+    assert file_handler.level == logging.DEBUG
+
+    logging_setup.configure("warning", {"file": str(log_file), "file_level": "error"})
+    file_handler = next(
+        handler
+        for handler in logger.handlers
+        if isinstance(handler, logging.handlers.RotatingFileHandler)
+    )
+    assert file_handler.level == logging.ERROR
+
+
 def test_configure_rejects_a_non_integer_max_bytes(tmp_path: Path) -> None:
     """A malformed `max_bytes` is a plain `ValueError`, not a crash mid-write."""
     with pytest.raises(ValueError, match="invalid literal"):

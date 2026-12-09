@@ -12,6 +12,7 @@ dialog) and are covered instead in `test/gui/test_app.py`, marked `gui`.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import queue
 import webbrowser
@@ -6603,3 +6604,22 @@ def test_attach_finished_run_writes_configures_run_name_and_keeps_the_rest(
         "Typed name",
         "Kept description.",
     )
+
+
+def test_only_the_first_ping_logs_the_page_connected_milestone(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The page reaching the bridge is logged once, as an INFO milestone."""
+    api = Api(preferences_path=tmp_path / "preferences.json")
+
+    with caplog.at_level(logging.INFO, logger="fim.gui.app"):
+        assert api.ping() == "pong"
+        assert api.ping() == "pong"
+
+    milestones = [
+        record
+        for record in caplog.records
+        if record.getMessage() == "the page connected to the bridge"
+    ]
+    assert len(milestones) == 1
+    assert milestones[0].levelno == logging.INFO

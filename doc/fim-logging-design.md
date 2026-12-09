@@ -127,6 +127,13 @@ One of `debug`/`info`/`warn`/`error`/`critical` (case-insensitive;
 `-L file_level=`/`stream_level=` — both handlers' levels too. Default:
 `warning`.
 
+The file handler never records less than INFO unless `file_level`
+says so (`fim.logging_setup.DEFAULT_FILE_LEVEL_FLOOR`). The log file
+is the support record for a launch with no terminal, such as a
+double-clicked GUI, so it keeps the INFO startup milestones (§10)
+that show how far a failed launch got. `-l debug` still applies to
+the file in full, and the stream handler always uses `-l`'s level.
+
 ### 4.2 `-L`/`--log-options KEY=VALUE[,KEY=VALUE]...`
 
 A single string of comma-separated `key=value` pairs. The parser splits
@@ -137,7 +144,7 @@ so values cannot contain commas. Supply all options in one `-L` value.
 |---|---|---|
 | `file` | Log file path, or the literal `none` to disable the file handler entirely | `fim.paths.default_log_file()` (§6) |
 | `stream` | The literal `none` to disable the stderr handler entirely | stderr enabled |
-| `file_level` | Overrides `-l`'s level for the file handler only | `-l`'s value |
+| `file_level` | Overrides `-l`'s level for the file handler only | `-l`'s value or `info`, whichever is more verbose (§4.1) |
 | `stream_level` | Overrides `-l`'s level for the stream handler only | `-l`'s value |
 | `format` | A `logging.Formatter` style string, applied to both handlers | §7 |
 | `max_bytes` | `RotatingFileHandler`'s own `maxBytes`, integer | `1_048_576` (1 MiB) |
@@ -285,7 +292,8 @@ The table summarizes operational events, at INFO unless noted:
 | `fim.update` | Explicit update-check request start/end and outcome (INFO on success, WARNING on failure). |
 | `fim.gui.app`/`runner`/`batch_runner`/`store` | Window/bridge lifecycle events; background thread start/stop; run/batch start, progress-push cadence (DEBUG), done/cancelled/error; every `Api` bridge method call (DEBUG, method name only — via a `_log_bridge_call` decorator, since arguments may contain a full configuration and are not logged by default). |
 | `fim.gui.recent_runs`/`animation` | Recent-run scan result count and any unrecognized manifest skipped (DEBUG); animation frames pre-rendered from how many persisted generations (DEBUG). |
-| `fim.launcher` | Which of the three dispatch branches fired (DEBUG). |
+| `fim.launcher` | `starting fim <version> (<packaged or source>) on <platform> <machine>, Python <version>`, then which dispatch branch fired. |
+| `fim.gui.app` startup | Startup milestones, in order: `starting fim`; results directory and preferences file; `window created`; `starting the window event loop`; `the page connected to the bridge` (the first `ping`). In the log of a launch that never showed a window, the last milestone names the step that failed. |
 
 Error-handling boundaries:
 

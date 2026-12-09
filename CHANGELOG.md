@@ -15,6 +15,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   such as a double-clicked Windows launch. On macOS and Linux, native
   faults are also recorded, in `native-faults.log`. See
   [crash reports](doc/fim-logging-design.md#61-crash-reports-and-native-faults).
+- **Startup milestones in `fim.log`.** Each launch now logs its version,
+  platform, and the front end it started, and the desktop app logs each
+  startup step through to the page reaching Python. The file handler now
+  records INFO and above by default (`-l` still sets the terminal's
+  level, and `-L file_level=` still overrides the file's), so the log of
+  a launch that never showed a window names the step that failed. See
+  the [logging design](doc/fim-logging-design.md#41--l--log-level).
 - **GUI-first desktop Help.** Help now opens a topic list instead of the
   command-line reference. A new [desktop app guide](doc/gui/README.md)
   covers each screen, with an

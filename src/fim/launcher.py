@@ -88,6 +88,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ValueError, OSError, yaml.YAMLError) as error:
         print(f"fim: error: {error}", file=sys.stderr)
         return 2
+    # INFO, which the file handler always records
+    # (`logging_setup.DEFAULT_FILE_LEVEL_FLOOR`): the first line of every
+    # launch's log names the build and platform, and the dispatch line
+    # below says which front end it went to.
+    logger.info("starting %s", crash_reports.identity_line())
 
     arguments = sys.argv[1:] if argv is None else list(argv)
     if arguments and arguments[0] == "--gui-job":
@@ -97,13 +102,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         result = job_worker_main(arguments[1:])
     elif not arguments:
-        logger.debug("dispatching to the GUI (zero-argument launch)")
+        logger.info("dispatching to the GUI (zero-argument launch)")
         result = launch_gui(detach=False)
     elif arguments == ["--graphical"]:
-        logger.debug("dispatching to the GUI (--graphical)")
+        logger.info("dispatching to the GUI (--graphical)")
         result = launch_gui(detach=False)
     elif arguments in (["--graphical", "--detach"], ["--detach", "--graphical"]):
-        logger.debug("dispatching to the GUI (--graphical --detach)")
+        logger.info("dispatching to the GUI (--graphical --detach)")
         result = launch_gui(detach=True)
     elif "--detach" in arguments and "--graphical" not in arguments:
         # A clear, argparse-style usage error rather than a silent no-op
@@ -112,7 +117,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("fim: error: --detach requires --graphical", file=sys.stderr)
         result = 2
     else:
-        logger.debug("dispatching to the CLI parser")
+        logger.info("dispatching to the CLI parser")
         # Deferred, not because this branch is rare (it is the most common
         # one — every ordinary `fim run`/`fim init`/... invocation reaches
         # it) but so that the GUI branches above never pay for importing

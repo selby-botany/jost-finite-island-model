@@ -26,6 +26,13 @@ DEFAULT_FILE_FORMAT: Final = "%(asctime)s %(levelname)-8s %(name)s: %(message)s"
 DEFAULT_STREAM_FORMAT: Final = "%(levelname)s: %(message)s"
 DEFAULT_MAX_BYTES: Final = 1_048_576
 DEFAULT_BACKUP_COUNT: Final = 5
+# The least detail the file handler records unless `file_level` says
+# otherwise: the log file is the support record for a launch that had
+# no terminal (a double-clicked GUI), so it keeps the INFO-level
+# startup milestones that show how far a failed launch got. A more
+# verbose `-l` (DEBUG) still applies to the file in full; the stream
+# handler keeps `-l`'s level exactly. `doc/fim-logging-design.md` §4.1.
+DEFAULT_FILE_LEVEL_FLOOR: Final = logging.INFO
 
 # `warn` is the one alias accepted beyond `logging`'s own level names —
 # the short form most command-line tools already use.
@@ -215,8 +222,10 @@ def configure(
 
     Args:
         level: The base level (`-l`'s own value) — see `resolve_level`.
-            Applies to both handlers unless `options["file_level"]`/
-            `options["stream_level"]` overrides one specifically.
+            The stream handler uses it unless `options["stream_level"]`
+            overrides it. The file handler uses it or
+            `DEFAULT_FILE_LEVEL_FLOOR` (INFO), whichever is more
+            verbose, unless `options["file_level"]` overrides it.
         options: Already-split key/value pairs (`parse_log_options`'s
             own return shape) — every key optional, every default
             documented in `doc/fim-logging-design.md` §4.2.
@@ -232,7 +241,7 @@ def configure(
     file_level = (
         resolve_level(resolved_options["file_level"])
         if "file_level" in resolved_options
-        else base_level
+        else min(base_level, DEFAULT_FILE_LEVEL_FLOOR)
     )
     stream_level = (
         resolve_level(resolved_options["stream_level"])

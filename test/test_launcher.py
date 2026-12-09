@@ -31,6 +31,7 @@ from pathlib import Path
 
 import pytest
 
+import fim
 import fim.cli
 import fim.gui.app
 import fim.gui.job_worker
@@ -512,3 +513,28 @@ def test_launcher_installs_crash_hooks_before_anything_else(
     launcher.main([])
 
     assert order == ["install", "configure", "gui"]
+
+
+def test_every_launch_logs_its_identity_and_dispatch_to_the_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """At the default level, `fim.log` still names the build and the front end.
+
+    `log_isolation` redirects the default log file to `tmp_path /
+    "fim.log"`; the file handler's INFO floor is what puts these lines
+    there at the default `warning` level.
+    """
+
+    def fake_gui_main(argv: Sequence[str] | None = None) -> int:
+        return 0
+
+    monkeypatch.setattr(fim.gui.app, "main", fake_gui_main)
+    monkeypatch.delenv("FIM_LOG_LEVEL", raising=False)
+    monkeypatch.delenv("FIM_LOG_OPTIONS", raising=False)
+    monkeypatch.delenv("FIM_LOGGING_CONFIG", raising=False)
+
+    launcher.main([])
+
+    logged = (tmp_path / "fim.log").read_text(encoding="utf-8")
+    assert f"starting fim {fim.__version__} (source) on " in logged
+    assert "dispatching to the GUI (zero-argument launch)" in logged
