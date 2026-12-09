@@ -15,6 +15,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   such as a double-clicked Windows launch. On macOS and Linux, native
   faults are also recorded, in `native-faults.log`. See
   [crash reports](doc/fim-logging-design.md#61-crash-reports-and-native-faults).
+- **Error messages stay on screen on Windows.** When `fim.exe` is
+  started from File Explorer (double-clicked, a file dropped onto it, or
+  **Open with**) and stops with an error, its window now waits for
+  **Enter** instead of closing with the message still on it. A window
+  shared with Command Prompt, PowerShell, or Windows Terminal is
+  unaffected.
 - **A message when the desktop app stops unexpectedly.** Instead of a
   window that never appears, fim now shows a dialog naming its crash
   report and asking you to send it, with an option to open the report's

@@ -24,11 +24,14 @@ from __future__ import annotations
 
 import ctypes
 import multiprocessing
+import os
 import runpy
 import subprocess
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
+import psutil
 import pytest
 
 import fim
@@ -564,3 +567,155 @@ def test_a_gui_that_stops_on_an_error_is_reported_not_raised(
 
     assert status == launcher.GUI_FAILURE_EXIT_STATUS == 1
     assert reported == [(failure, "the desktop app")]
+
+
+class _TtyStdin:
+    """A stdin that reports a real console, as an Explorer-created one does."""
+
+    def isatty(self) -> bool:
+        """Report an interactive console."""
+        return True
+
+
+def _fake_console(monkeypatch: pytest.MonkeyPatch, process_ids: list[int]) -> None:
+    """Pretend to be on Windows with `process_ids` attached to this console."""
+
+    class _FakeKernel32:
+        def get_console_process_list(self, buffer: Any, capacity: int) -> int:
+            for index, process_id in enumerate(process_ids[:capacity]):
+                buffer[index] = process_id
+            return len(process_ids)
+
+        GetConsoleProcessList = get_console_process_list
+
+    class _FakeWindll:
+        kernel32 = _FakeKernel32()
+
+    monkeypatch.setattr("sys.platform", "win32")
+    monkeypatch.setattr("sys.stdin", _TtyStdin())
+    monkeypatch.setattr(ctypes, "windll", _FakeWindll(), raising=False)
+
+
+def test_a_console_explorer_made_for_this_process_closes_with_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Only this process attached: the window disappears when it exits."""
+    _fake_console(monkeypatch, [os.getpid()])
+
+    assert launcher._console_closes_with_this_process() is True
+
+
+def test_a_console_shared_with_a_shell_stays_open(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`cmd`/PowerShell also attached: their window outlives this process."""
+    _fake_console(monkeypatch, [4242, os.getpid()])
+
+    assert launcher._console_closes_with_this_process() is False
+
+
+def test_the_onefile_bootloader_does_not_count_as_another_program(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A frozen build's parent running the same executable is discounted."""
+    executable = tmp_path / "fim.exe"
+    executable.write_text("")
+
+    class _FakeParent:
+        pid = 4242
+
+        def exe(self) -> str:
+            return str(executable)
+
+    class _FakeProcess:
+        def parent(self) -> _FakeParent:
+            return _FakeParent()
+
+    _fake_console(monkeypatch, [4242, os.getpid()])
+    monkeypatch.setattr("sys.frozen", True, raising=False)
+    monkeypatch.setattr("sys.executable", str(executable))
+    monkeypatch.setattr(psutil, "Process", _FakeProcess)
+
+    assert launcher._console_closes_with_this_process() is True
+
+
+def test_no_console_or_redirected_stdin_is_never_held(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A detached console (GUI launch) and redirected stdin both say no."""
+    _fake_console(monkeypatch, [])
+    assert launcher._console_closes_with_this_process() is False
+
+    _fake_console(monkeypatch, [os.getpid()])
+    monkeypatch.setattr("sys.stdin", None)
+    assert launcher._console_closes_with_this_process() is False
+
+    _fake_console(monkeypatch, [os.getpid()])
+    monkeypatch.setattr("sys.platform", "darwin")
+    assert launcher._console_closes_with_this_process() is False
+
+
+@pytest.mark.parametrize(
+    ("outcome", "expected_status", "held"),
+    [
+        (0, 0, False),
+        (2, 2, True),
+        (SystemExit(3), 3, True),
+        (SystemExit(None), 0, False),
+        (SystemExit("fim: error: bad"), 1, True),
+        (KeyboardInterrupt(), 130, True),
+        (ValueError("unexpected"), 1, True),
+    ],
+)
+def test_run_converts_every_outcome_and_holds_only_a_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    outcome: int | BaseException,
+    expected_status: int,
+    held: bool,
+) -> None:
+    """`run` never raises, and waits for Enter only after a failure."""
+    reported: list[type[BaseException]] = []
+    waited: list[str] = []
+
+    def fake_main(argv: Sequence[str] | None = None) -> int:
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(launcher, "main", fake_main)
+    monkeypatch.setattr(launcher, "_console_closes_with_this_process", lambda: True)
+
+    def fake_input() -> str:
+        waited.append("enter")
+        return ""
+
+    monkeypatch.setattr("builtins.input", fake_input)
+    monkeypatch.setattr(
+        "sys.excepthook", lambda exc_type, _value, _tb: reported.append(exc_type)
+    )
+
+    status = launcher.run([])
+
+    assert status == expected_status
+    assert waited == (["enter"] if held else [])
+    err = capsys.readouterr().err
+    assert (launcher.HOLD_CONSOLE_PROMPT.strip() in err) is held
+    if isinstance(outcome, ValueError):
+        assert reported == [ValueError]
+    if isinstance(outcome, SystemExit) and isinstance(outcome.code, str):
+        assert "fim: error: bad" in err
+
+
+def test_the_module_entry_point_goes_through_run() -> None:
+    """The packaged executable's `__main__` guard calls `run`, not `main`.
+
+    Only `run` holds an Explorer-created console open on failure; a
+    guard that called `main` directly would lose that silently.
+    """
+    source = Path(launcher.__file__).read_text(encoding="utf-8")
+    guard = source[source.index('if __name__ == "__main__":') :]
+
+    assert "multiprocessing.freeze_support()" in guard
+    assert "raise SystemExit(run())" in guard
+    assert guard.index("freeze_support()") < guard.index("SystemExit(run())")

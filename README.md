@@ -147,6 +147,10 @@ from the same folder with your problem report. They contain the
 version, your operating system, and the error, but none of your
 results.
 
+On Windows, if `fim.exe` was started from File Explorer and stops with
+an error, its window stays open until you press **Enter**, so the
+message can be read or photographed.
+
 ## Outputs
 
 By default, `n_replicates: 200` sets an upper limit of 200 independent

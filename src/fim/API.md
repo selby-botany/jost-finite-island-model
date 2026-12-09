@@ -771,6 +771,7 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
 * [fim.launcher](#fim.launcher)
   * [main](#fim.launcher.main)
   * [launch\_gui](#fim.launcher.launch_gui)
+  * [run](#fim.launcher.run)
 * [fim.logging\_setup](#fim.logging_setup)
   * [resolve\_level](#fim.logging_setup.resolve_level)
   * [log\_file\_streams](#fim.logging_setup.log_file_streams)
@@ -18525,7 +18526,7 @@ command still reaches the unmodified CLI parser.
 
 <a id="fim.launcher.main"></a>
 
-#### [main](./launcher.py#L49)
+#### [main](./launcher.py#L56)
 
 ```python
 def main(argv: Sequence[str] | None = None) -> int
@@ -18555,7 +18556,7 @@ through to the unmodified CLI parser.
 
 <a id="fim.launcher.launch_gui"></a>
 
-#### [launch\_gui](./launcher.py#L135)
+#### [launch\_gui](./launcher.py#L260)
 
 ```python
 def launch_gui(*, detach: bool) -> int
@@ -18590,6 +18591,33 @@ launched it, rather than blocking until the app window is closed.
   0 for a detached launch (the child's own exit status is not
   this process's concern); the foreground GUI's own exit status
   otherwise.
+
+<a id="fim.launcher.run"></a>
+
+#### [run](./launcher.py#L371)
+
+```python
+def run(argv: Sequence[str] | None = None) -> int
+```
+
+Run `main` as the packaged executable's process entry point.
+
+Unlike `main`, never raises: an uncaught exception goes through
+`sys.excepthook` (a crash report, `fim.crash_reports`) and becomes
+exit status 1, a `SystemExit` becomes its status, and Ctrl+C
+becomes 130. Then, if the status is not zero and the console will
+close with this process, waits for Enter so the error stays
+readable (`_hold_console_open_on_failure`).
+
+**Arguments**:
+
+- `argv` - Arguments excluding the program name, or `None` for
+  `sys.argv`.
+
+
+**Returns**:
+
+  The process exit status.
 
 <a id="fim.logging_setup"></a>
 

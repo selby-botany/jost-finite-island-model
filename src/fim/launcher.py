@@ -44,6 +44,13 @@ logger = logging.getLogger(__name__)
 
 # The exit status of a GUI launch that stopped on an unexpected error.
 GUI_FAILURE_EXIT_STATUS = 1
+# The exit status of an uncaught exception, as Python itself reports it.
+UNCAUGHT_EXCEPTION_EXIT_STATUS = 1
+# The conventional exit status for a process stopped by Ctrl+C (128 + SIGINT).
+KEYBOARD_INTERRUPT_EXIT_STATUS = 130
+HOLD_CONSOLE_PROMPT = (
+    "\nfim stopped with an error, shown above. Press Enter to close this window."
+)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -130,6 +137,124 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         result = cli_main(arguments)
     return result
+
+
+def _console_closes_with_this_process() -> bool:
+    """Say whether this process's console window will close when it exits.
+
+    True only on Windows, for a console that Explorer created for this
+    launch: the `.exe` was double-clicked, a file was dropped onto it,
+    or it was chosen with **Open with**. Such a window closes the moment
+    the process exits, error message included. A console shared with
+    another program (`cmd`, PowerShell, Windows Terminal) stays open,
+    and so does one with stdin redirected, so neither needs holding.
+
+    A PyInstaller onefile build runs as two processes on one console:
+    the bootloader (this process's parent, the same executable) and
+    Python. The bootloader is discounted, or a double-clicked launch
+    would look shared.
+
+    Args:
+        None
+
+    Returns:
+        True when no other program is attached to this console.
+    """
+    # A positive platform test wrapping the body, not an early return:
+    # mypy then skips the Windows-only body on other platforms instead
+    # of flagging everything after the return (`launch_gui`).
+    if sys.platform == "win32":
+        try:
+            if sys.stdin is None or not sys.stdin.isatty():
+                return False
+            import ctypes  # noqa: PLC0415 -- Windows-only
+
+            capacity = 16
+            process_ids = (ctypes.c_uint32 * capacity)()
+            count = ctypes.windll.kernel32.GetConsoleProcessList(  # type: ignore[attr-defined]
+                process_ids, capacity
+            )
+            # Zero: no console at all (`FreeConsole` already ran). More than
+            # the buffer holds: certainly shared.
+            if count == 0 or count > capacity:
+                return False
+            others = set(process_ids[:count]) - {os.getpid()}
+            bootloader = _frozen_bootloader_process_id()
+            if bootloader is not None:
+                others.discard(bootloader)
+            return not others
+        except Exception:
+            # Deliberately broad: this only decides whether to wait for
+            # Enter, and must never turn an exit into a crash.
+            logger.debug("could not inspect the console's processes", exc_info=True)
+            return False
+    return False
+
+
+def _exit_status(code: object) -> int:
+    """Convert a `SystemExit` code to the process exit status Python would use.
+
+    Args:
+        code: `SystemExit.code`.
+
+    Returns:
+        0 for `None`; the integer itself; otherwise 1, after printing
+        the code to stderr, as the interpreter does.
+    """
+    if code is None:
+        return 0
+    if isinstance(code, int):
+        return code
+    print(code, file=sys.stderr)
+    return 1
+
+
+def _frozen_bootloader_process_id() -> int | None:
+    """Return the PyInstaller bootloader's process ID, if this is a onefile build.
+
+    The bootloader is this process's parent and runs the same
+    executable. Anything else (a shell, Explorer, a source run) is not
+    discounted.
+
+    Args:
+        None
+
+    Returns:
+        The parent's process ID when it runs `sys.executable`, else `None`.
+    """
+    if not getattr(sys, "frozen", False):
+        return None
+    import psutil  # noqa: PLC0415 -- only a frozen Windows build needs it
+
+    parent = psutil.Process().parent()
+    if parent is None:
+        return None
+    if Path(parent.exe()).resolve() != Path(sys.executable).resolve():
+        return None
+    return int(parent.pid)
+
+
+def _hold_console_open_on_failure(status: int) -> None:
+    """Wait for Enter before a failed launch's own console window closes.
+
+    Only when the exit status is not zero and Explorer created the
+    console for this launch (`_console_closes_with_this_process`).
+    A terminal user, a successful run, and a GUI launch (its console is
+    already detached) are never held.
+
+    Args:
+        status: The process exit status about to be returned.
+
+    Returns:
+        None
+    """
+    if status == 0 or not _console_closes_with_this_process():
+        return
+    try:
+        print(HOLD_CONSOLE_PROMPT, file=sys.stderr, flush=True)
+        input()
+    except (EOFError, OSError, KeyboardInterrupt):
+        return
 
 
 def launch_gui(*, detach: bool) -> int:
@@ -243,6 +368,36 @@ def launch_gui(*, detach: bool) -> int:
         return GUI_FAILURE_EXIT_STATUS
 
 
+def run(argv: Sequence[str] | None = None) -> int:
+    """Run `main` as the packaged executable's process entry point.
+
+    Unlike `main`, never raises: an uncaught exception goes through
+    `sys.excepthook` (a crash report, `fim.crash_reports`) and becomes
+    exit status 1, a `SystemExit` becomes its status, and Ctrl+C
+    becomes 130. Then, if the status is not zero and the console will
+    close with this process, waits for Enter so the error stays
+    readable (`_hold_console_open_on_failure`).
+
+    Args:
+        argv: Arguments excluding the program name, or `None` for
+            `sys.argv`.
+
+    Returns:
+        The process exit status.
+    """
+    try:
+        status = main(argv)
+    except SystemExit as exit_request:
+        status = _exit_status(exit_request.code)
+    except KeyboardInterrupt:
+        status = KEYBOARD_INTERRUPT_EXIT_STATUS
+    except Exception:
+        sys.excepthook(*sys.exc_info())
+        status = UNCAUGHT_EXCEPTION_EXIT_STATUS
+    _hold_console_open_on_failure(status)
+    return status
+
+
 if __name__ == "__main__":
     # In plain terms: this one line is required for batch runs
     # (`n_replicates` greater than one, see `fim.engine`) to work at all
@@ -270,4 +425,4 @@ if __name__ == "__main__":
     # the GUI, since both share the identical `ProcessPoolExecutor`
     # machinery (`fim.engine.simulate_params`).
     multiprocessing.freeze_support()
-    raise SystemExit(main())
+    raise SystemExit(run())

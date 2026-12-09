@@ -2320,7 +2320,7 @@ against.
 
 <a id="test.test_launcher.test_launcher_dispatches_empty_argv_to_the_gui"></a>
 
-#### [test\_launcher\_dispatches\_empty\_argv\_to\_the\_gui](./test_launcher.py#L70)
+#### [test\_launcher\_dispatches\_empty\_argv\_to\_the\_gui](./test_launcher.py#L73)
 
 ```python
 def test_launcher_dispatches_empty_argv_to_the_gui(
@@ -2331,7 +2331,7 @@ Zero arguments launches the GUI, never the CLI parser.
 
 <a id="test.test_launcher.test_launcher_dispatches_empty_sys_argv_to_the_gui"></a>
 
-#### [test\_launcher\_dispatches\_empty\_sys\_argv\_to\_the\_gui](./test_launcher.py#L96)
+#### [test\_launcher\_dispatches\_empty\_sys\_argv\_to\_the\_gui](./test_launcher.py#L99)
 
 ```python
 def test_launcher_dispatches_empty_sys_argv_to_the_gui(
@@ -2342,7 +2342,7 @@ def test_launcher_dispatches_empty_sys_argv_to_the_gui(
 
 <a id="test.test_launcher.test_launcher_dispatches_nonempty_argv_to_cli_main_unchanged"></a>
 
-#### [test\_launcher\_dispatches\_nonempty\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L124)
+#### [test\_launcher\_dispatches\_nonempty\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L127)
 
 ```python
 @pytest.mark.parametrize(
@@ -2365,7 +2365,7 @@ the GUI must never be a side effect of a CLI-shaped invocation.
 
 <a id="test.test_launcher.test_launcher_graphical_alone_launches_the_gui_in_the_foreground"></a>
 
-#### [test\_launcher\_graphical\_alone\_launches\_the\_gui\_in\_the\_foreground](./test_launcher.py#L151)
+#### [test\_launcher\_graphical\_alone\_launches\_the\_gui\_in\_the\_foreground](./test_launcher.py#L154)
 
 ```python
 def test_launcher_graphical_alone_launches_the_gui_in_the_foreground(
@@ -2376,7 +2376,7 @@ def test_launcher_graphical_alone_launches_the_gui_in_the_foreground(
 
 <a id="test.test_launcher.test_launcher_dispatches_internal_gui_jobs_to_the_worker"></a>
 
-#### [test\_launcher\_dispatches\_internal\_gui\_jobs\_to\_the\_worker](./test_launcher.py#L173)
+#### [test\_launcher\_dispatches\_internal\_gui\_jobs\_to\_the\_worker](./test_launcher.py#L176)
 
 ```python
 def test_launcher_dispatches_internal_gui_jobs_to_the_worker(
@@ -2387,7 +2387,7 @@ The hidden worker flag never reaches the public CLI parser.
 
 <a id="test.test_launcher.test_launcher_graphical_detach_spawns_a_detached_subprocess_when_frozen"></a>
 
-#### [test\_launcher\_graphical\_detach\_spawns\_a\_detached\_subprocess\_when\_frozen](./test_launcher.py#L201)
+#### [test\_launcher\_graphical\_detach\_spawns\_a\_detached\_subprocess\_when\_frozen](./test_launcher.py#L204)
 
 ```python
 @pytest.mark.parametrize(
@@ -2409,7 +2409,7 @@ child would reach it.
 
 <a id="test.test_launcher.test_launcher_graphical_detach_relaunches_via_python_module_when_not_frozen"></a>
 
-#### [test\_launcher\_graphical\_detach\_relaunches\_via\_python\_module\_when\_not\_frozen](./test_launcher.py#L240)
+#### [test\_launcher\_graphical\_detach\_relaunches\_via\_python\_module\_when\_not\_frozen](./test_launcher.py#L243)
 
 ```python
 def test_launcher_graphical_detach_relaunches_via_python_module_when_not_frozen(
@@ -2430,7 +2430,7 @@ running these tests.
 
 <a id="test.test_launcher.test_launcher_bare_detach_is_a_usage_error"></a>
 
-#### [test\_launcher\_bare\_detach\_is\_a\_usage\_error](./test_launcher.py#L279)
+#### [test\_launcher\_bare\_detach\_is\_a\_usage\_error](./test_launcher.py#L282)
 
 ```python
 def test_launcher_bare_detach_is_a_usage_error(
@@ -2442,7 +2442,7 @@ def test_launcher_bare_detach_is_a_usage_error(
 
 <a id="test.test_launcher.test_launcher_rejects_a_malformed_fim_log_level"></a>
 
-#### [test\_launcher\_rejects\_a\_malformed\_fim\_log\_level](./test_launcher.py#L300)
+#### [test\_launcher\_rejects\_a\_malformed\_fim\_log\_level](./test_launcher.py#L303)
 
 ```python
 def test_launcher_rejects_a_malformed_fim_log_level(
@@ -2459,7 +2459,7 @@ before either dispatch branch runs.
 
 <a id="test.test_launcher.test_launcher_honors_fim_logging_config_over_fim_log_level"></a>
 
-#### [test\_launcher\_honors\_fim\_logging\_config\_over\_fim\_log\_level](./test_launcher.py#L319)
+#### [test\_launcher\_honors\_fim\_logging\_config\_over\_fim\_log\_level](./test_launcher.py#L322)
 
 ```python
 def test_launcher_honors_fim_logging_config_over_fim_log_level(
@@ -2480,7 +2480,7 @@ before this stub was added.
 
 <a id="test.test_launcher.test_launcher_reports_a_missing_fim_logging_config_file"></a>
 
-#### [test\_launcher\_reports\_a\_missing\_fim\_logging\_config\_file](./test_launcher.py#L369)
+#### [test\_launcher\_reports\_a\_missing\_fim\_logging\_config\_file](./test_launcher.py#L372)
 
 ```python
 def test_launcher_reports_a_missing_fim_logging_config_file(
@@ -2492,7 +2492,7 @@ A `FIM_LOGGING_CONFIG` naming a missing file fails before any dispatch.
 
 <a id="test.test_launcher.test_launcher_dispatches_nonempty_sys_argv_to_cli_main_unchanged"></a>
 
-#### [test\_launcher\_dispatches\_nonempty\_sys\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L383)
+#### [test\_launcher\_dispatches\_nonempty\_sys\_argv\_to\_cli\_main\_unchanged](./test_launcher.py#L386)
 
 ```python
 def test_launcher_dispatches_nonempty_sys_argv_to_cli_main_unchanged(
@@ -2503,7 +2503,7 @@ def test_launcher_dispatches_nonempty_sys_argv_to_cli_main_unchanged(
 
 <a id="test.test_launcher.test_module_main_guard_calls_freeze_support_before_dispatching"></a>
 
-#### [test\_module\_main\_guard\_calls\_freeze\_support\_before\_dispatching](./test_launcher.py#L407)
+#### [test\_module\_main\_guard\_calls\_freeze\_support\_before\_dispatching](./test_launcher.py#L410)
 
 ```python
 @pytest.mark.filterwarnings("ignore::RuntimeWarning")
@@ -2541,7 +2541,7 @@ bug -- `main()` first -- would be caught either way).
 
 <a id="test.test_launcher.test_launcher_frees_the_console_only_on_win32"></a>
 
-#### [test\_launcher\_frees\_the\_console\_only\_on\_win32](./test_launcher.py#L460)
+#### [test\_launcher\_frees\_the\_console\_only\_on\_win32](./test_launcher.py#L463)
 
 ```python
 def test_launcher_frees_the_console_only_on_win32(
@@ -2556,7 +2556,7 @@ real attribute.
 
 <a id="test.test_launcher.test_launcher_installs_crash_hooks_before_anything_else"></a>
 
-#### [test\_launcher\_installs\_crash\_hooks\_before\_anything\_else](./test_launcher.py#L492)
+#### [test\_launcher\_installs\_crash\_hooks\_before\_anything\_else](./test_launcher.py#L495)
 
 ```python
 def test_launcher_installs_crash_hooks_before_anything_else(
@@ -2572,7 +2572,7 @@ place.
 
 <a id="test.test_launcher.test_every_launch_logs_its_identity_and_dispatch_to_the_file"></a>
 
-#### [test\_every\_launch\_logs\_its\_identity\_and\_dispatch\_to\_the\_file](./test_launcher.py#L518)
+#### [test\_every\_launch\_logs\_its\_identity\_and\_dispatch\_to\_the\_file](./test_launcher.py#L521)
 
 ```python
 def test_every_launch_logs_its_identity_and_dispatch_to_the_file(
@@ -2587,7 +2587,7 @@ there at the default `warning` level.
 
 <a id="test.test_launcher.test_a_gui_that_stops_on_an_error_is_reported_not_raised"></a>
 
-#### [test\_a\_gui\_that\_stops\_on\_an\_error\_is\_reported\_not\_raised](./test_launcher.py#L543)
+#### [test\_a\_gui\_that\_stops\_on\_an\_error\_is\_reported\_not\_raised](./test_launcher.py#L546)
 
 ```python
 def test_a_gui_that_stops_on_an_error_is_reported_not_raised(
@@ -2598,6 +2598,108 @@ A failed GUI launch produces a report and dialog, and exit status 1.
 
 A windowed launch has no console, so the error must never simply
 propagate to a detached stderr.
+
+<a id="test.test_launcher._TtyStdin"></a>
+
+## [\_TtyStdin Objects](./test_launcher.py#L572)
+
+```python
+class _TtyStdin()
+```
+
+A stdin that reports a real console, as an Explorer-created one does.
+
+<a id="test.test_launcher._TtyStdin.isatty"></a>
+
+#### [isatty](./test_launcher.py#L575)
+
+```python
+def isatty() -> bool
+```
+
+Report an interactive console.
+
+<a id="test.test_launcher.test_a_console_explorer_made_for_this_process_closes_with_it"></a>
+
+#### [test\_a\_console\_explorer\_made\_for\_this\_process\_closes\_with\_it](./test_launcher.py#L599)
+
+```python
+def test_a_console_explorer_made_for_this_process_closes_with_it(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+Only this process attached: the window disappears when it exits.
+
+<a id="test.test_launcher.test_a_console_shared_with_a_shell_stays_open"></a>
+
+#### [test\_a\_console\_shared\_with\_a\_shell\_stays\_open](./test_launcher.py#L608)
+
+```python
+def test_a_console_shared_with_a_shell_stays_open(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+`cmd`/PowerShell also attached: their window outlives this process.
+
+<a id="test.test_launcher.test_the_onefile_bootloader_does_not_count_as_another_program"></a>
+
+#### [test\_the\_onefile\_bootloader\_does\_not\_count\_as\_another\_program](./test_launcher.py#L617)
+
+```python
+def test_the_onefile_bootloader_does_not_count_as_another_program(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
+```
+
+A frozen build's parent running the same executable is discounted.
+
+<a id="test.test_launcher.test_no_console_or_redirected_stdin_is_never_held"></a>
+
+#### [test\_no\_console\_or\_redirected\_stdin\_is\_never\_held](./test_launcher.py#L642)
+
+```python
+def test_no_console_or_redirected_stdin_is_never_held(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A detached console (GUI launch) and redirected stdin both say no.
+
+<a id="test.test_launcher.test_run_converts_every_outcome_and_holds_only_a_failure"></a>
+
+#### [test\_run\_converts\_every\_outcome\_and\_holds\_only\_a\_failure](./test_launcher.py#L670)
+
+```python
+@pytest.mark.parametrize(
+    ("outcome", "expected_status", "held"),
+    [
+        (0, 0, False),
+        (2, 2, True),
+        (SystemExit(3), 3, True),
+        (SystemExit(None), 0, False),
+        (SystemExit("fim: error: bad"), 1, True),
+        (KeyboardInterrupt(), 130, True),
+        (ValueError("unexpected"), 1, True),
+    ],
+)
+def test_run_converts_every_outcome_and_holds_only_a_failure(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        outcome: int | BaseException, expected_status: int,
+        held: bool) -> None
+```
+
+`run` never raises, and waits for Enter only after a failure.
+
+<a id="test.test_launcher.test_the_module_entry_point_goes_through_run"></a>
+
+#### [test\_the\_module\_entry\_point\_goes\_through\_run](./test_launcher.py#L710)
+
+```python
+def test_the_module_entry_point_goes_through_run() -> None
+```
+
+The packaged executable's `__main__` guard calls `run`, not `main`.
+
+Only `run` holds an Explorer-created console open on failure; a
+guard that called `main` directly would lose that silently.
 
 <a id="test.test_logging_setup"></a>
 
