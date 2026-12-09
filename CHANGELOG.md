@@ -15,6 +15,11 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   such as a double-clicked Windows launch. On macOS and Linux, native
   faults are also recorded, in `native-faults.log`. See
   [crash reports](doc/fim-logging-design.md#61-crash-reports-and-native-faults).
+- **A message when the desktop app stops unexpectedly.** Instead of a
+  window that never appears, fim now shows a dialog naming its crash
+  report and asking you to send it, with an option to open the report's
+  folder (Windows) or reveal it in Finder (macOS). See
+  [if fim stops unexpectedly](README.md#if-fim-stops-unexpectedly).
 - **Startup milestones in `fim.log`.** Each launch now logs its version,
   platform, and the front end it started, and the desktop app logs each
   startup step through to the page reaching Python. The file handler now

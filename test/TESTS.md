@@ -951,6 +951,24 @@ def test_every_windows_smoke_job_runs_the_default_batch(
 
 The Windows smoke run leaves `n_replicates` alone and expects batch files.
 
+<a id="test.test_ci_workflows.test_every_gui_smoke_check_fails_on_a_crash_report"></a>
+
+#### [test\_every\_gui\_smoke\_check\_fails\_on\_a\_crash\_report](./test_ci_workflows.py#L139)
+
+```python
+@pytest.mark.parametrize(("workflow", "job"), _SMOKE_JOBS)
+def test_every_gui_smoke_check_fails_on_a_crash_report(workflow: str,
+                                                       job: str) -> None
+```
+
+A GUI launch that wrote a crash report fails the smoke check.
+
+`fim.launcher` shows a failure dialog when the GUI stops, and an
+open dialog keeps the failed process alive, so "still running after
+five seconds" alone would pass. macOS's `open` does not pass
+`FIM_FAILURE_DIALOG=0` through, so the report check is what makes
+the liveness check trustworthy on every platform.
+
 <a id="test.test_configuration_doc_index"></a>
 
 # [test.test\_configuration\_doc\_index](./test_configuration_doc_index.py#L1)
@@ -1098,7 +1116,7 @@ file name depends on it, so each test is a pure function of its commit.
 
 <a id="test.test_crash_reports._FixedDatetime"></a>
 
-## [\_FixedDatetime Objects](./test_crash_reports.py#L33)
+## [\_FixedDatetime Objects](./test_crash_reports.py#L37)
 
 ```python
 class _FixedDatetime(real_dt.datetime)
@@ -1108,7 +1126,7 @@ A `datetime` whose `now()` always returns `_FIXED_NOW`.
 
 <a id="test.test_crash_reports._FixedDatetime.now"></a>
 
-#### [now](./test_crash_reports.py#L37)
+#### [now](./test_crash_reports.py#L41)
 
 ```python
 @classmethod
@@ -1119,7 +1137,7 @@ Return the pinned instant, ignoring the real clock.
 
 <a id="test.test_crash_reports.log_directory"></a>
 
-#### [log\_directory](./test_crash_reports.py#L43)
+#### [log\_directory](./test_crash_reports.py#L47)
 
 ```python
 @pytest.fixture
@@ -1135,7 +1153,7 @@ Point the log directory at `tmp_path`, and isolate every hook.
 
 <a id="test.test_crash_reports.no_faulthandler"></a>
 
-#### [no\_faulthandler](./test_crash_reports.py#L70)
+#### [no\_faulthandler](./test_crash_reports.py#L74)
 
 ```python
 @pytest.fixture
@@ -1150,7 +1168,7 @@ Record `faulthandler.enable` calls instead of replacing pytest's own.
 
 <a id="test.test_crash_reports.test_a_crash_report_carries_the_identity_header_and_traceback"></a>
 
-#### [test\_a\_crash\_report\_carries\_the\_identity\_header\_and\_traceback](./test_crash_reports.py#L97)
+#### [test\_a\_crash\_report\_carries\_the\_identity\_header\_and\_traceback](./test_crash_reports.py#L101)
 
 ```python
 def test_a_crash_report_carries_the_identity_header_and_traceback(
@@ -1161,7 +1179,7 @@ The report names where it happened, the build, and the full traceback.
 
 <a id="test.test_crash_reports.test_two_reports_in_the_same_second_never_overwrite_each_other"></a>
 
-#### [test\_two\_reports\_in\_the\_same\_second\_never\_overwrite\_each\_other](./test_crash_reports.py#L120)
+#### [test\_two\_reports\_in\_the\_same\_second\_never\_overwrite\_each\_other](./test_crash_reports.py#L124)
 
 ```python
 def test_two_reports_in_the_same_second_never_overwrite_each_other(
@@ -1172,7 +1190,7 @@ Exclusive creation gives the second report a counter suffix.
 
 <a id="test.test_crash_reports.test_an_unwritable_log_directory_falls_back_to_the_temp_directory"></a>
 
-#### [test\_an\_unwritable\_log\_directory\_falls\_back\_to\_the\_temp\_directory](./test_crash_reports.py#L146)
+#### [test\_an\_unwritable\_log\_directory\_falls\_back\_to\_the\_temp\_directory](./test_crash_reports.py#L150)
 
 ```python
 def test_an_unwritable_log_directory_falls_back_to_the_temp_directory(
@@ -1184,7 +1202,7 @@ A log directory that cannot be created still leaves a report somewhere.
 
 <a id="test.test_crash_reports.test_one_unreadable_fact_does_not_cost_the_rest_of_the_identity"></a>
 
-#### [test\_one\_unreadable\_fact\_does\_not\_cost\_the\_rest\_of\_the\_identity](./test_crash_reports.py#L166)
+#### [test\_one\_unreadable\_fact\_does\_not\_cost\_the\_rest\_of\_the\_identity](./test_crash_reports.py#L170)
 
 ```python
 def test_one_unreadable_fact_does_not_cost_the_rest_of_the_identity(
@@ -1195,7 +1213,7 @@ A fact that raises is reported as unavailable; the others survive.
 
 <a id="test.test_crash_reports.test_install_chains_to_the_original_hook_and_is_idempotent"></a>
 
-#### [test\_install\_chains\_to\_the\_original\_hook\_and\_is\_idempotent](./test_crash_reports.py#L184)
+#### [test\_install\_chains\_to\_the\_original\_hook\_and\_is\_idempotent](./test_crash_reports.py#L188)
 
 ```python
 def test_install_chains_to_the_original_hook_and_is_idempotent(
@@ -1206,7 +1224,7 @@ The report is written once, then the original hook still runs, once.
 
 <a id="test.test_crash_reports.test_a_keyboard_interrupt_gets_no_crash_report"></a>
 
-#### [test\_a\_keyboard\_interrupt\_gets\_no\_crash\_report](./test_crash_reports.py#L199)
+#### [test\_a\_keyboard\_interrupt\_gets\_no\_crash\_report](./test_crash_reports.py#L203)
 
 ```python
 def test_a_keyboard_interrupt_gets_no_crash_report(
@@ -1217,7 +1235,7 @@ Stopping with Ctrl+C is the user's request, not a defect.
 
 <a id="test.test_crash_reports.test_an_exception_in_another_thread_is_reported_with_its_name"></a>
 
-#### [test\_an\_exception\_in\_another\_thread\_is\_reported\_with\_its\_name](./test_crash_reports.py#L213)
+#### [test\_an\_exception\_in\_another\_thread\_is\_reported\_with\_its\_name](./test_crash_reports.py#L217)
 
 ```python
 def test_an_exception_in_another_thread_is_reported_with_its_name(
@@ -1228,7 +1246,7 @@ def test_an_exception_in_another_thread_is_reported_with_its_name(
 
 <a id="test.test_crash_reports.test_the_traceback_reaches_fim_log_but_not_the_stream_handler"></a>
 
-#### [test\_the\_traceback\_reaches\_fim\_log\_but\_not\_the\_stream\_handler](./test_crash_reports.py#L237)
+#### [test\_the\_traceback\_reaches\_fim\_log\_but\_not\_the\_stream\_handler](./test_crash_reports.py#L241)
 
 ```python
 def test_the_traceback_reaches_fim_log_but_not_the_stream_handler(
@@ -1240,7 +1258,7 @@ def test_the_traceback_reaches_fim_log_but_not_the_stream_handler(
 
 <a id="test.test_crash_reports.test_native_faults_are_logged_beside_fim_log_except_on_windows"></a>
 
-#### [test\_native\_faults\_are\_logged\_beside\_fim\_log\_except\_on\_windows](./test_crash_reports.py#L262)
+#### [test\_native\_faults\_are\_logged\_beside\_fim\_log\_except\_on\_windows](./test_crash_reports.py#L266)
 
 ```python
 def test_native_faults_are_logged_beside_fim_log_except_on_windows(
@@ -1252,13 +1270,112 @@ def test_native_faults_are_logged_beside_fim_log_except_on_windows(
 
 <a id="test.test_crash_reports.test_the_identity_line_names_version_build_and_platform"></a>
 
-#### [test\_the\_identity\_line\_names\_version\_build\_and\_platform](./test_crash_reports.py#L279)
+#### [test\_the\_identity\_line\_names\_version\_build\_and\_platform](./test_crash_reports.py#L283)
 
 ```python
 def test_the_identity_line_names_version_build_and_platform() -> None
 ```
 
 One log line identifies the build for any later support report.
+
+<a id="test.test_crash_reports._RecordingRunner"></a>
+
+## [\_RecordingRunner Objects](./test_crash_reports.py#L291)
+
+```python
+class _RecordingRunner()
+```
+
+Stands in for `subprocess.run`; records commands, replies with `stdout`.
+
+<a id="test.test_crash_reports._RecordingRunner.__call__"></a>
+
+#### [\_\_call\_\_](./test_crash_reports.py#L298)
+
+```python
+def __call__(command: list[str],
+             **_options: object) -> subprocess.CompletedProcess[str]
+```
+
+Record `command` and return a completed process with `stdout`.
+
+<a id="test.test_crash_reports.test_the_failure_message_names_the_report_in_plain_words"></a>
+
+#### [test\_the\_failure\_message\_names\_the\_report\_in\_plain\_words](./test_crash_reports.py#L306)
+
+```python
+def test_the_failure_message_names_the_report_in_plain_words(
+        tmp_path: Path) -> None
+```
+
+The dialog says what happened, where the report is, and what to do.
+
+<a id="test.test_crash_reports.test_a_fatal_error_is_reported_to_file_stderr_and_dialog"></a>
+
+#### [test\_a\_fatal\_error\_is\_reported\_to\_file\_stderr\_and\_dialog](./test_crash_reports.py#L319)
+
+```python
+def test_a_fatal_error_is_reported_to_file_stderr_and_dialog(
+        log_directory: Path, capsys: pytest.CaptureFixture[str],
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+`report_fatal_error` writes the report, prints it, then shows the dialog.
+
+<a id="test.test_crash_reports.test_the_failure_dialog_can_be_turned_off"></a>
+
+#### [test\_the\_failure\_dialog\_can\_be\_turned\_off](./test_crash_reports.py#L343)
+
+```python
+def test_the_failure_dialog_can_be_turned_off(monkeypatch: pytest.MonkeyPatch,
+                                              tmp_path: Path) -> None
+```
+
+`FIM_FAILURE_DIALOG=0` shows nothing: an automated launch cannot dismiss it.
+
+<a id="test.test_crash_reports.test_the_macos_dialog_reveals_the_report_when_asked"></a>
+
+#### [test\_the\_macos\_dialog\_reveals\_the\_report\_when\_asked](./test_crash_reports.py#L356)
+
+```python
+def test_the_macos_dialog_reveals_the_report_when_asked(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
+```
+
+The text travels as an argument, and "Show report" reveals it in Finder.
+
+<a id="test.test_crash_reports.test_the_windows_dialog_opens_the_report_folder_on_yes"></a>
+
+#### [test\_the\_windows\_dialog\_opens\_the\_report\_folder\_on\_yes](./test_crash_reports.py#L376)
+
+```python
+def test_the_windows_dialog_opens_the_report_folder_on_yes(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
+```
+
+A Yes/No error box; Yes opens the folder that holds the report.
+
+<a id="test.test_crash_reports.test_the_linux_dialog_needs_a_display_and_zenity"></a>
+
+#### [test\_the\_linux\_dialog\_needs\_a\_display\_and\_zenity](./test_crash_reports.py#L410)
+
+```python
+def test_the_linux_dialog_needs_a_display_and_zenity(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None
+```
+
+No display means no dialog; with both, `zenity` shows unformatted text.
+
+<a id="test.test_crash_reports.test_a_dialog_that_fails_never_raises"></a>
+
+#### [test\_a\_dialog\_that\_fails\_never\_raises](./test_crash_reports.py#L433)
+
+```python
+def test_a_dialog_that_fails_never_raises(monkeypatch: pytest.MonkeyPatch,
+                                          tmp_path: Path) -> None
+```
+
+The report is already on disk; a broken dialog must not crash again.
 
 <a id="test.test_doc_examples"></a>
 
@@ -2467,6 +2584,20 @@ At the default level, `fim.log` still names the build and the front end.
 `log_isolation` redirects the default log file to `tmp_path /
 "fim.log"`; the file handler's INFO floor is what puts these lines
 there at the default `warning` level.
+
+<a id="test.test_launcher.test_a_gui_that_stops_on_an_error_is_reported_not_raised"></a>
+
+#### [test\_a\_gui\_that\_stops\_on\_an\_error\_is\_reported\_not\_raised](./test_launcher.py#L543)
+
+```python
+def test_a_gui_that_stops_on_an_error_is_reported_not_raised(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A failed GUI launch produces a report and dialog, and exit status 1.
+
+A windowed launch has no console, so the error must never simply
+propagate to a detached stderr.
 
 <a id="test.test_logging_setup"></a>
 

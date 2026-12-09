@@ -205,10 +205,13 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
   * [value\_of\_means\_statistics](#fim.convergence.window_statistics.value_of_means_statistics)
 * [fim.crash\_reports](#fim.crash_reports)
   * [build\_identity](#fim.crash_reports.build_identity)
+  * [failure\_message](#fim.crash_reports.failure_message)
   * [format\_report](#fim.crash_reports.format_report)
   * [identity\_line](#fim.crash_reports.identity_line)
   * [install](#fim.crash_reports.install)
   * [report\_directory](#fim.crash_reports.report_directory)
+  * [report\_fatal\_error](#fim.crash_reports.report_fatal_error)
+  * [show\_failure\_dialog](#fim.crash_reports.show_failure_dialog)
   * [write\_crash\_report](#fim.crash_reports.write_crash_report)
 * [fim.engine](#fim.engine)
 * [fim.engine.api](#fim.engine.api)
@@ -5594,14 +5597,16 @@ a terminal. This module routes it to files instead:
   `fim.log` itself;
 - native faults (a segfault in a compiled extension) are dumped by
   `faulthandler` into `native-faults.log` in the same directory, on
-  macOS and Linux.
+  macOS and Linux;
+- `report_fatal_error` adds a native dialog naming the report, for the
+  one failure a windowed app must explain: the GUI itself stopping.
 
 Support analysis: `20261209-claude-opus-5-5-fim-support-analysis.md`
-(`selby/restricted`), P0 item 1.
+(`selby/restricted`), P0 items 1 and 3.
 
 <a id="fim.crash_reports.build_identity"></a>
 
-#### [build\_identity](./crash_reports.py#L50)
+#### [build\_identity](./crash_reports.py#L61)
 
 ```python
 def build_identity() -> list[tuple[str, str]]
@@ -5622,9 +5627,28 @@ something has already gone wrong.
 
   `(label, value)` pairs in report order.
 
+<a id="fim.crash_reports.failure_message"></a>
+
+#### [failure\_message](./crash_reports.py#L104)
+
+```python
+def failure_message(report: Path | None) -> str
+```
+
+Return the failure dialog's text, written for the botanist.
+
+**Arguments**:
+
+- `report` - The crash report, or `None` if none could be written.
+
+
+**Returns**:
+
+  Plain text, with no markup.
+
 <a id="fim.crash_reports.format_report"></a>
 
-#### [format\_report](./crash_reports.py#L93)
+#### [format\_report](./crash_reports.py#L127)
 
 ```python
 def format_report(exc_type: type[BaseException], exc_value: BaseException,
@@ -5639,7 +5663,7 @@ Render one crash report: a timestamped identity header, then the traceback.
 - `exc_value` - The exception.
 - `exc_traceback` - Its traceback, if any.
 - `where` - Where it happened, in words ("the main thread",
-  "thread fim-seed-examples").
+  "thread fim-seed-examples", "the desktop app").
 
 
 **Returns**:
@@ -5648,7 +5672,7 @@ Render one crash report: a timestamped identity header, then the traceback.
 
 <a id="fim.crash_reports.identity_line"></a>
 
-#### [identity\_line](./crash_reports.py#L127)
+#### [identity\_line](./crash_reports.py#L161)
 
 ```python
 def identity_line() -> str
@@ -5668,7 +5692,7 @@ Summarize the build and platform in one log-friendly line.
 
 <a id="fim.crash_reports.install"></a>
 
-#### [install](./crash_reports.py#L144)
+#### [install](./crash_reports.py#L178)
 
 ```python
 def install() -> None
@@ -5691,7 +5715,7 @@ is written, so a terminal user sees the usual traceback too.
 
 <a id="fim.crash_reports.report_directory"></a>
 
-#### [report\_directory](./crash_reports.py#L167)
+#### [report\_directory](./crash_reports.py#L201)
 
 ```python
 def report_directory() -> Path
@@ -5710,9 +5734,66 @@ Return the directory crash reports are written to: `fim.log`'s own.
   default_log_file`), so `FIM_HOME`, `FIM_LOG_DIRECTORY`, and
   the packaged-build home fallback all apply.
 
+<a id="fim.crash_reports.report_fatal_error"></a>
+
+#### [report\_fatal\_error](./crash_reports.py#L215)
+
+```python
+def report_fatal_error(error: BaseException,
+                       *,
+                       where: str,
+                       runner: _Runner = subprocess.run) -> Path | None
+```
+
+Record an error the application cannot continue past, and tell the user.
+
+Writes the crash report, prints the traceback and the report's
+location to stderr (useful when launched from a terminal, or with
+stderr redirected to a file), then shows the failure dialog.
+
+**Arguments**:
+
+- `error` - The exception that stopped the application.
+- `where` - Where it happened, in words (see `format_report`).
+- `runner` - Runs the dialog's helper program on macOS and Linux;
+  injectable so a test never opens a real dialog.
+
+
+**Returns**:
+
+  The crash report's path, or `None` if none could be written.
+
+<a id="fim.crash_reports.show_failure_dialog"></a>
+
+#### [show\_failure\_dialog](./crash_reports.py#L242)
+
+```python
+def show_failure_dialog(report: Path | None,
+                        *,
+                        runner: _Runner = subprocess.run) -> None
+```
+
+Show a native dialog saying fim stopped and where its report is.
+
+Best effort, and never raises. Suppressed when
+`FIM_FAILURE_DIALOG=0`. On Windows a Yes/No message box offers to
+open the report's folder; on macOS an AppleScript dialog offers to
+reveal it in Finder; on Linux `zenity` shows it when a display and
+`zenity` are both available, and nothing is shown otherwise.
+
+**Arguments**:
+
+- `report` - The crash report, or `None` if none could be written.
+- `runner` - Runs `osascript`/`zenity`/`open`; injectable for tests.
+
+
+**Returns**:
+
+  None
+
 <a id="fim.crash_reports.write_crash_report"></a>
 
-#### [write\_crash\_report](./crash_reports.py#L181)
+#### [write\_crash\_report](./crash_reports.py#L276)
 
 ```python
 def write_crash_report(exc_type: type[BaseException],
@@ -18444,7 +18525,7 @@ command still reaches the unmodified CLI parser.
 
 <a id="fim.launcher.main"></a>
 
-#### [main](./launcher.py#L46)
+#### [main](./launcher.py#L49)
 
 ```python
 def main(argv: Sequence[str] | None = None) -> int
@@ -18474,7 +18555,7 @@ through to the unmodified CLI parser.
 
 <a id="fim.launcher.launch_gui"></a>
 
-#### [launch\_gui](./launcher.py#L132)
+#### [launch\_gui](./launcher.py#L135)
 
 ```python
 def launch_gui(*, detach: bool) -> int

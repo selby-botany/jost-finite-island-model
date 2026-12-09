@@ -538,3 +538,29 @@ def test_every_launch_logs_its_identity_and_dispatch_to_the_file(
     logged = (tmp_path / "fim.log").read_text(encoding="utf-8")
     assert f"starting fim {fim.__version__} (source) on " in logged
     assert "dispatching to the GUI (zero-argument launch)" in logged
+
+
+def test_a_gui_that_stops_on_an_error_is_reported_not_raised(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failed GUI launch produces a report and dialog, and exit status 1.
+
+    A windowed launch has no console, so the error must never simply
+    propagate to a detached stderr.
+    """
+    failure = RuntimeError("WebView2 runtime not found")
+    reported: list[tuple[BaseException, str]] = []
+
+    def failing_gui_main(argv: Sequence[str] | None = None) -> int:
+        raise failure
+
+    def record(error: BaseException, *, where: str) -> None:
+        reported.append((error, where))
+
+    monkeypatch.setattr(fim.gui.app, "main", failing_gui_main)
+    monkeypatch.setattr(crash_reports, "report_fatal_error", record)
+
+    status = launcher.main([])
+
+    assert status == launcher.GUI_FAILURE_EXIT_STATUS == 1
+    assert reported == [(failure, "the desktop app")]

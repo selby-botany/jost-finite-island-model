@@ -163,8 +163,22 @@ jobs:
               throw "Executable smoke artifact '$artifact' is empty"
             }
           }
+          # No failure dialog: nothing here could dismiss it, and an open
+          # dialog would keep a failed GUI process alive past the check.
+          $env:FIM_FAILURE_DIALOG = "0"
           $guiProcess = Start-Process -FilePath .\dist\fim.exe -PassThru
           Start-Sleep -Seconds 5
+          # `fim.crash_reports` writes a report for any unexpected error,
+          # including one a still-running process survived.
+          $crashReports = @(
+            Get-ChildItem -Path "$env:USERPROFILE\fim\logs" -Filter 'crash-*.txt' `
+              -ErrorAction SilentlyContinue
+          )
+          if ($crashReports.Count -gt 0) {
+            $crashReports | ForEach-Object { Get-Content $_.FullName }
+            Stop-Process -Id $guiProcess.Id -Force -ErrorAction SilentlyContinue
+            throw "GUI startup wrote a crash report"
+          }
           if ($guiProcess.HasExited) {
             throw "GUI process exited early (exit code $($guiProcess.ExitCode)) instead of staying open"
           }
@@ -254,8 +268,22 @@ jobs:
               throw "Executable smoke artifact '$artifact' is empty"
             }
           }
+          # No failure dialog: nothing here could dismiss it, and an open
+          # dialog would keep a failed GUI process alive past the check.
+          $env:FIM_FAILURE_DIALOG = "0"
           $guiProcess = Start-Process -FilePath .\dist\fim.exe -PassThru
           Start-Sleep -Seconds 5
+          # `fim.crash_reports` writes a report for any unexpected error,
+          # including one a still-running process survived.
+          $crashReports = @(
+            Get-ChildItem -Path "$env:USERPROFILE\fim\logs" -Filter 'crash-*.txt' `
+              -ErrorAction SilentlyContinue
+          )
+          if ($crashReports.Count -gt 0) {
+            $crashReports | ForEach-Object { Get-Content $_.FullName }
+            Stop-Process -Id $guiProcess.Id -Force -ErrorAction SilentlyContinue
+            throw "GUI startup wrote a crash report"
+          }
           if ($guiProcess.HasExited) {
             throw "GUI process exited early (exit code $($guiProcess.ExitCode)) instead of staying open"
           }
@@ -341,6 +369,15 @@ jobs:
           fi
           open dist/fim.app
           sleep 5
+          # `fim.crash_reports` writes a report for any unexpected error.
+          # macOS's `open` does not pass FIM_FAILURE_DIALOG=0 through, so
+          # a failure dialog could keep a failed process alive: the
+          # report, not process liveness, is the reliable signal.
+          if ls "${HOME}"/fim/logs/crash-*.txt >/dev/null 2>&1; then
+            cat "${HOME}"/fim/logs/crash-*.txt
+            echo "::error::GUI startup wrote a crash report"
+            exit 1
+          fi
           gui_pid="$(pgrep -f 'dist/fim.app/Contents/MacOS/fim' | head -1)"
           if [[ -z "${gui_pid}" ]] || ! kill -0 "${gui_pid}" 2>/dev/null; then
             echo "::error::GUI process exited early instead of staying open"
@@ -442,6 +479,15 @@ jobs:
           fi
           open dist/fim.app
           sleep 5
+          # `fim.crash_reports` writes a report for any unexpected error.
+          # macOS's `open` does not pass FIM_FAILURE_DIALOG=0 through, so
+          # a failure dialog could keep a failed process alive: the
+          # report, not process liveness, is the reliable signal.
+          if ls "${HOME}"/fim/logs/crash-*.txt >/dev/null 2>&1; then
+            cat "${HOME}"/fim/logs/crash-*.txt
+            echo "::error::GUI startup wrote a crash report"
+            exit 1
+          fi
           gui_pid="$(pgrep -f 'dist/fim.app/Contents/MacOS/fim' | head -1)"
           if [[ -z "${gui_pid}" ]] || ! kill -0 "${gui_pid}" 2>/dev/null; then
             echo "::error::GUI process exited early instead of staying open"
@@ -573,9 +619,15 @@ jobs:
           # Matches ci.yml's own linux-x64 job: a startup smoke check
           # under a virtual display, then confirm a missing WebKitGTK
           # fails loudly rather than hanging or silently degrading.
-          xvfb-run --auto-servernum dist/fim &
+          FIM_FAILURE_DIALOG=0 xvfb-run --auto-servernum dist/fim &
           gui_pid=$!
           sleep 5
+          # `fim.crash_reports` writes a report for any unexpected error.
+          if ls "${HOME}"/fim/logs/crash-*.txt >/dev/null 2>&1; then
+            cat "${HOME}"/fim/logs/crash-*.txt
+            echo "::error::GUI startup wrote a crash report"
+            exit 1
+          fi
           if ! kill -0 "${gui_pid}" 2>/dev/null; then
             echo "::error::GUI process exited early instead of staying open"
             exit 1
@@ -583,7 +635,7 @@ jobs:
           kill "${gui_pid}"
           apt-get remove -qq -y libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1
           set +e
-          timeout 10 dist/fim >gui-startup.log 2>&1
+          FIM_FAILURE_DIALOG=0 timeout 10 dist/fim >gui-startup.log 2>&1
           gui_exit=$?
           set -e
           if [[ "${gui_exit}" -eq 0 || "${gui_exit}" -eq 124 ]]; then

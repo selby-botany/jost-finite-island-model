@@ -138,6 +138,15 @@ fim-gui
 See [installation alternatives](install/README.md) and the
 [complete command reference](doc/usage.md).
 
+### If fim stops unexpectedly
+
+fim shows a message naming a crash report, a `crash-*.txt` file in the
+`fim\logs` folder of your home folder (`%USERPROFILE%\fim\logs` on
+Windows, `~/fim/logs` on macOS and Linux). Send that file and `fim.log`
+from the same folder with your problem report. They contain the
+version, your operating system, and the error, but none of your
+results.
+
 ## Outputs
 
 By default, `n_replicates: 200` sets an upper limit of 200 independent

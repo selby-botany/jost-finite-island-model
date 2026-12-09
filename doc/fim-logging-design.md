@@ -218,6 +218,20 @@ during normal operation. `faulthandler` would report each one as a
 Windows records real native crashes in Event Viewer (**Windows Logs ›
 Application**).
 
+When the GUI itself stops, `fim.launcher.launch_gui` catches the
+exception and calls `fim.crash_reports.report_fatal_error`: the report
+is written, the traceback and the report's path go to stderr, and a
+native dialog tells the botanist that fim had to close, where the
+report is, and to send it. The launch exits with status 1
+(`GUI_FAILURE_EXIT_STATUS`). On Windows a message box offers to open
+the report's folder; on macOS an AppleScript dialog offers to reveal
+it in Finder; on Linux `zenity` shows it when a display and `zenity`
+are both present. `FIM_FAILURE_DIALOG=0` suppresses the dialog for
+automated launches, where an undismissed dialog would keep a failed
+process alive. The packaging smoke checks set it, and also fail on any
+`crash-*.txt`, because macOS's `open` does not pass the variable
+through.
+
 ## 7. Format
 
 File handler default: `%(asctime)s %(levelname)-8s %(name)s: %(message)s`

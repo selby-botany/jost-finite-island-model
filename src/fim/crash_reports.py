@@ -12,10 +12,12 @@ a terminal. This module routes it to files instead:
   `fim.log` itself;
 - native faults (a segfault in a compiled extension) are dumped by
   `faulthandler` into `native-faults.log` in the same directory, on
-  macOS and Linux.
+  macOS and Linux;
+- `report_fatal_error` adds a native dialog naming the report, for the
+  one failure a windowed app must explain: the GUI itself stopping.
 
 Support analysis: `20261209-claude-opus-5-5-fim-support-analysis.md`
-(`selby/restricted`), P0 item 1.
+(`selby/restricted`), P0 items 1 and 3.
 """
 
 from __future__ import annotations
@@ -25,6 +27,8 @@ import faulthandler
 import logging
 import os
 import platform
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -41,10 +45,17 @@ logger = logging.getLogger(__name__)
 
 CRASH_REPORT_PREFIX = "crash-"
 NATIVE_FAULT_LOG_NAME = "native-faults.log"
+# Set to `0` to suppress the failure dialog: a headless or automated
+# launch has no one to dismiss a modal dialog, which would otherwise
+# keep a failed process alive.
+FAILURE_DIALOG_ENVIRONMENT_VARIABLE = "FIM_FAILURE_DIALOG"
+FAILURE_DIALOG_TITLE = "fim stopped unexpectedly"
 
 _original_excepthook: Callable[..., Any] | None = None
 _original_threading_excepthook: Callable[..., Any] | None = None
 _fault_stream: TextIO | None = None
+
+type _Runner = Callable[..., subprocess.CompletedProcess[str]]
 
 
 def build_identity() -> list[tuple[str, str]]:
@@ -90,6 +101,29 @@ def build_identity() -> list[tuple[str, str]]:
     return identity
 
 
+def failure_message(report: Path | None) -> str:
+    """Return the failure dialog's text, written for the botanist.
+
+    Args:
+        report: The crash report, or `None` if none could be written.
+
+    Returns:
+        Plain text, with no markup.
+    """
+    if report is None:
+        return (
+            "fim ran into a problem and had to close.\n\n"
+            "No report could be saved. Your saved results are not affected."
+        )
+    return (
+        "fim ran into a problem and had to close.\n\n"
+        "A report describing the problem was saved here:\n\n"
+        f"{report}\n\n"
+        "Please send this file with a short description of what you were "
+        "doing. Your saved results are not affected."
+    )
+
+
 def format_report(
     exc_type: type[BaseException],
     exc_value: BaseException,
@@ -104,7 +138,7 @@ def format_report(
         exc_value: The exception.
         exc_traceback: Its traceback, if any.
         where: Where it happened, in words ("the main thread",
-            "thread fim-seed-examples").
+            "thread fim-seed-examples", "the desktop app").
 
     Returns:
         The report text, newline-terminated.
@@ -176,6 +210,67 @@ def report_directory() -> Path:
         the packaged-build home fallback all apply.
     """
     return paths.default_log_file().parent
+
+
+def report_fatal_error(
+    error: BaseException, *, where: str, runner: _Runner = subprocess.run
+) -> Path | None:
+    """Record an error the application cannot continue past, and tell the user.
+
+    Writes the crash report, prints the traceback and the report's
+    location to stderr (useful when launched from a terminal, or with
+    stderr redirected to a file), then shows the failure dialog.
+
+    Args:
+        error: The exception that stopped the application.
+        where: Where it happened, in words (see `format_report`).
+        runner: Runs the dialog's helper program on macOS and Linux;
+            injectable so a test never opens a real dialog.
+
+    Returns:
+        The crash report's path, or `None` if none could be written.
+    """
+    report = write_crash_report(type(error), error, error.__traceback__, where=where)
+    _write_to_stderr(
+        "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    )
+    _announce_report(report)
+    show_failure_dialog(report, runner=runner)
+    return report
+
+
+def show_failure_dialog(
+    report: Path | None, *, runner: _Runner = subprocess.run
+) -> None:
+    """Show a native dialog saying fim stopped and where its report is.
+
+    Best effort, and never raises. Suppressed when
+    `FIM_FAILURE_DIALOG=0`. On Windows a Yes/No message box offers to
+    open the report's folder; on macOS an AppleScript dialog offers to
+    reveal it in Finder; on Linux `zenity` shows it when a display and
+    `zenity` are both available, and nothing is shown otherwise.
+
+    Args:
+        report: The crash report, or `None` if none could be written.
+        runner: Runs `osascript`/`zenity`/`open`; injectable for tests.
+
+    Returns:
+        None
+    """
+    if os.environ.get(FAILURE_DIALOG_ENVIRONMENT_VARIABLE) == "0":
+        return
+    text = failure_message(report)
+    try:
+        if sys.platform == "win32":
+            _show_windows_dialog(text, report)
+        elif sys.platform == "darwin":
+            _show_macos_dialog(text, report, runner)
+        else:
+            _show_linux_dialog(text, runner)
+    except Exception:
+        # Deliberately broad: the report is already on disk, and a
+        # dialog that failed must not turn into a second crash.
+        logger.debug("could not show the failure dialog", exc_info=True)
 
 
 def write_crash_report(
@@ -303,8 +398,9 @@ def _log_to_files(
     """Send one CRITICAL record with its traceback to `fim`'s file handlers only.
 
     The stream handler is skipped on purpose: every caller also prints
-    the traceback to stderr itself (the original excepthook), so a
-    terminal user would otherwise see it twice.
+    the traceback to stderr itself (the original excepthook, or
+    `report_fatal_error`), so a terminal user would otherwise see it
+    twice.
     """
     try:
         fim_logger = logging.getLogger("fim")
@@ -320,6 +416,71 @@ def _log_to_files(
         # Deliberately broad: the standalone report is the primary
         # record; failing to copy it into `fim.log` must not raise.
         return
+
+
+def _show_linux_dialog(text: str, runner: _Runner) -> None:
+    """Show `text` with `zenity` when a display and `zenity` both exist."""
+    has_display = os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+    if not has_display or shutil.which("zenity") is None:
+        return
+    runner(
+        [
+            "zenity",
+            "--error",
+            "--no-markup",
+            "--title",
+            FAILURE_DIALOG_TITLE,
+            "--text",
+            text,
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
+def _show_macos_dialog(text: str, report: Path | None, runner: _Runner) -> None:
+    """Show `text` with AppleScript; offer to reveal the report in Finder.
+
+    The text and title travel as `osascript` arguments (`item N of
+    argv`), never spliced into the script, so no quoting is needed.
+    """
+    buttons = '{"Show report", "OK"}' if report is not None else '{"OK"}'
+    script = [
+        "on run argv",
+        "set answer to display dialog (item 1 of argv) with title (item 2 of argv) "
+        f'buttons {buttons} default button "OK" with icon stop',
+        'if button returned of answer is "Show report" then return "show"',
+        'return ""',
+        "end run",
+    ]
+    command = ["osascript"]
+    for line in script:
+        command.extend(["-e", line])
+    command.extend([text, FAILURE_DIALOG_TITLE])
+    result = runner(command, check=False, capture_output=True, text=True)
+    if report is not None and result.stdout.strip() == "show":
+        runner(["open", "-R", str(report)], check=False, capture_output=True, text=True)
+
+
+def _show_windows_dialog(text: str, report: Path | None) -> None:
+    """Show `text` in a message box; offer to open the report's folder."""
+    import ctypes  # noqa: PLC0415 -- Windows-only
+
+    message_box_yes_no = 0x4
+    message_box_icon_error = 0x10
+    message_box_set_foreground = 0x10000
+    message_box_topmost = 0x40000
+    answer_yes = 6
+    flags = message_box_icon_error | message_box_set_foreground | message_box_topmost
+    if report is not None:
+        text = f"{text}\n\nOpen the folder that contains the report?"
+        flags |= message_box_yes_no
+    answer = ctypes.windll.user32.MessageBoxW(  # type: ignore[attr-defined]
+        None, text, FAILURE_DIALOG_TITLE, flags
+    )
+    if report is not None and answer == answer_yes:
+        os.startfile(report.parent)  # type: ignore[attr-defined]
 
 
 def _write_new_report_file(directory: Path, text: str) -> Path | None:

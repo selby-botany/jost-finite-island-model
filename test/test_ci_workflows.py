@@ -133,3 +133,19 @@ def test_every_windows_smoke_job_runs_the_default_batch(
 
     assert "n_replicates" not in script
     assert '"summary.json"' in script
+
+
+@pytest.mark.parametrize(("workflow", "job"), _SMOKE_JOBS)
+def test_every_gui_smoke_check_fails_on_a_crash_report(workflow: str, job: str) -> None:
+    """A GUI launch that wrote a crash report fails the smoke check.
+
+    `fim.launcher` shows a failure dialog when the GUI stops, and an
+    open dialog keeps the failed process alive, so "still running after
+    five seconds" alone would pass. macOS's `open` does not pass
+    `FIM_FAILURE_DIALOG=0` through, so the report check is what makes
+    the liveness check trustworthy on every platform.
+    """
+    script = _runs(_jobs(workflow)[job])
+
+    assert "crash-*.txt" in script
+    assert "GUI startup wrote a crash report" in script
