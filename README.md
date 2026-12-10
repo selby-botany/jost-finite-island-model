@@ -149,6 +149,12 @@ from the same folder with your problem report. They contain the
 version, your operating system, and the error, but none of your
 results.
 
+To gather everything a problem report needs into one file, run
+`fim support-bundle` (on Windows, `fim-windows-x64.exe support-bundle`
+in a Command Prompt). It saves a `fim-support-*.zip` file on your
+Desktop to attach to an email. See
+[gather files for a problem report](doc/usage.md#gather-files-for-a-problem-report).
+
 On Windows, if `fim.exe` was started from File Explorer and stops with
 an error, its window stays open until you press **Enter**, so the
 message can be read or photographed.

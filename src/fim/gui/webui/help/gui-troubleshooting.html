@@ -161,12 +161,15 @@ downloaded:</p>
 fim-windows-x64.exe doctor
 set FIM_LOG_LEVEL=debug
 fim-windows-x64.exe &gt; fim-startup.txt 2&gt;&amp;1
+fim-windows-x64.exe support-bundle
 </code></pre>
 <p><code>doctor</code> checks the computer's setup, including the WebView2 runtime
-the desktop app needs, and saves its report beside <code>fim.log</code>
+the desktop app needs
 (<a href="#" data-fim-help="usage" data-fim-anchor="check-this-computers-setup">check this computer's setup</a>).
-Send <code>fim-startup.txt</code>, the <code>doctor-*.txt</code> report, <code>fim.log</code>, and what
-<code>--version</code> printed. On
+<code>support-bundle</code> saves a <code>fim-support-*.zip</code> file on your Desktop
+holding the logs, crash reports, and the <code>doctor</code> report
+(<a href="#" data-fim-help="usage" data-fim-anchor="gather-files-for-a-problem-report">gather files for a problem report</a>).
+Send that zip, <code>fim-startup.txt</code>, and what <code>--version</code> printed. On
 Windows, also check <strong>Windows Security &gt; Virus &amp; threat protection &gt;
 Protection history</strong> for anything that mentions fim.</p>
 </li>

@@ -43,6 +43,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_shutdown_diagnostics`](#test.test_shutdown_diagnostics)
   - [`test_simulate`](#test.test_simulate)
   - [`test_stored`](#test.test_stored)
+  - [`test_support_bundle`](#test.test_support_bundle)
   - [`test_sweep`](#test.test_sweep)
   - [`test_sweep_compact`](#test.test_sweep_compact)
   - [`test_sweep_compare`](#test.test_sweep_compare)
@@ -62,6 +63,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_cli_doctor`](#cli.test_cli_doctor)
   - [`test_cli_labels`](#cli.test_cli_labels)
   - [`test_cli_objects`](#cli.test_cli_objects)
+  - [`test_cli_support_bundle`](#cli.test_cli_support_bundle)
   - [`test_cli_sweep`](#cli.test_cli_sweep)
   - [`test_cli_tapered`](#cli.test_cli_tapered)
   - [`test_export_command`](#cli.test_export_command)
@@ -5692,6 +5694,208 @@ def test_worker_processes_save_the_same_run(tmp_path: Path) -> None
 
 The `lineal` process pool gives the numbers and files of a serial run.
 
+<a id="test.test_support_bundle"></a>
+
+# [test.test\_support\_bundle](./test_support_bundle.py#L1)
+
+Unit tests for `fim.support_bundle`: what a problem-report zip holds.
+
+The home folder, results, logs, and preferences are all redirected into
+`tmp_path`, `diagnostics.collect` is replaced by a fixed report, and
+every modification time is set explicitly, so each test is a pure
+function of its commit.
+
+<a id="test.test_support_bundle.Locations"></a>
+
+## [Locations Objects](./test_support_bundle.py#L31)
+
+```python
+@dataclass(frozen=True)
+class Locations()
+```
+
+Where a test's fake installation lives.
+
+<a id="test.test_support_bundle.locations"></a>
+
+#### [locations](./test_support_bundle.py#L41)
+
+```python
+@pytest.fixture
+def locations(tmp_path: Path,
+              monkeypatch: pytest.MonkeyPatch) -> Iterator[Locations]
+```
+
+Lay out a fake frozen install under a fake home folder.
+
+**Yields**:
+
+  The home, log, results, and preferences locations, all inside
+  `tmp_path / "home"`, the way a frozen build keeps them.
+
+<a id="test.test_support_bundle.test_the_plan_holds_diagnostics_logs_preferences_and_recent_runs"></a>
+
+#### [test\_the\_plan\_holds\_diagnostics\_logs\_preferences\_and\_recent\_runs](./test_support_bundle.py#L95)
+
+```python
+def test_the_plan_holds_diagnostics_logs_preferences_and_recent_runs(
+        locations: Locations) -> None
+```
+
+Each kind of file lands in its own place in the archive.
+
+<a id="test.test_support_bundle.test_runs_leave_out_bulk_data_checkpoints_and_bundled_examples"></a>
+
+#### [test\_runs\_leave\_out\_bulk\_data\_checkpoints\_and\_bundled\_examples](./test_support_bundle.py#L117)
+
+```python
+def test_runs_leave_out_bulk_data_checkpoints_and_bundled_examples(
+        locations: Locations) -> None
+```
+
+Only a run's settings and summaries go in, never its bulk data.
+
+The examples every install ships are identical everywhere, so even
+when they are the newest runs they are not sent.
+
+<a id="test.test_support_bundle.test_the_gui_form_file_name_matches_the_desktop_app_constant"></a>
+
+#### [test\_the\_gui\_form\_file\_name\_matches\_the\_desktop\_app\_constant](./test_support_bundle.py#L139)
+
+```python
+def test_the_gui_form_file_name_matches_the_desktop_app_constant() -> None
+```
+
+`RUN_FILES` spells out `GUI_FORM_FILE_NAME` without importing the GUI.
+
+<a id="test.test_support_bundle.test_only_the_most_recent_runs_are_included"></a>
+
+#### [test\_only\_the\_most\_recent\_runs\_are\_included](./test_support_bundle.py#L149)
+
+```python
+def test_only_the_most_recent_runs_are_included(locations: Locations) -> None
+```
+
+`run_count` picks the newest runs by manifest time, even when nested.
+
+<a id="test.test_support_bundle.test_zero_runs_or_no_results_folder_includes_no_runs"></a>
+
+#### [test\_zero\_runs\_or\_no\_results\_folder\_includes\_no\_runs](./test_support_bundle.py#L164)
+
+```python
+def test_zero_runs_or_no_results_folder_includes_no_runs(
+        locations: Locations) -> None
+```
+
+`--runs 0` and a fresh install both produce a bundle without runs.
+
+<a id="test.test_support_bundle.test_only_the_newest_crash_and_doctor_reports_are_included"></a>
+
+#### [test\_only\_the\_newest\_crash\_and\_doctor\_reports\_are\_included](./test_support_bundle.py#L175)
+
+```python
+def test_only_the_newest_crash_and_doctor_reports_are_included(
+        locations: Locations) -> None
+```
+
+Old reports are dropped; the newest of each kind are kept.
+
+<a id="test.test_support_bundle.test_the_native_fault_log_is_included_only_when_it_has_content"></a>
+
+#### [test\_the\_native\_fault\_log\_is\_included\_only\_when\_it\_has\_content](./test_support_bundle.py#L196)
+
+```python
+def test_the_native_fault_log_is_included_only_when_it_has_content(
+        locations: Locations) -> None
+```
+
+An empty fault log says nothing, so it is left out.
+
+<a id="test.test_support_bundle.test_preferences_are_left_out_when_the_gui_cannot_be_imported"></a>
+
+#### [test\_preferences\_are\_left\_out\_when\_the\_gui\_cannot\_be\_imported](./test_support_bundle.py#L208)
+
+```python
+def test_preferences_are_left_out_when_the_gui_cannot_be_imported(
+        locations: Locations, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A build without the GUI still bundles everything else.
+
+<a id="test.test_support_bundle.test_an_oversized_file_is_skipped_and_named_in_the_readme"></a>
+
+#### [test\_an\_oversized\_file\_is\_skipped\_and\_named\_in\_the\_readme](./test_support_bundle.py#L222)
+
+```python
+def test_an_oversized_file_is_skipped_and_named_in_the_readme(
+        locations: Locations, monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path) -> None
+```
+
+A huge log does not bloat the email; the README says it was left out.
+
+<a id="test.test_support_bundle.test_create_writes_one_complete_zip_with_the_home_path_hidden"></a>
+
+#### [test\_create\_writes\_one\_complete\_zip\_with\_the\_home\_path\_hidden](./test_support_bundle.py#L240)
+
+```python
+def test_create_writes_one_complete_zip_with_the_home_path_hidden(
+        locations: Locations, tmp_path: Path) -> None
+```
+
+Every text member shows `~` for the home folder, in every spelling.
+
+<a id="test.test_support_bundle.test_scrubbing_leaves_binary_data_alone"></a>
+
+#### [test\_scrubbing\_leaves\_binary\_data\_alone](./test_support_bundle.py#L268)
+
+```python
+def test_scrubbing_leaves_binary_data_alone() -> None
+```
+
+Bytes that are not UTF-8 text are copied as they are.
+
+<a id="test.test_support_bundle.test_scrubbing_covers_windows_paths_in_every_spelling"></a>
+
+#### [test\_scrubbing\_covers\_windows\_paths\_in\_every\_spelling](./test_support_bundle.py#L275)
+
+```python
+def test_scrubbing_covers_windows_paths_in_every_spelling() -> None
+```
+
+Backslash, forward-slash, and JSON-escaped forms all become `~`.
+
+<a id="test.test_support_bundle.test_the_file_name_names_the_version_and_the_time"></a>
+
+#### [test\_the\_file\_name\_names\_the\_version\_and\_the\_time](./test_support_bundle.py#L285)
+
+```python
+def test_the_file_name_names_the_version_and_the_time() -> None
+```
+
+The name sorts by time and says which build made it.
+
+<a id="test.test_support_bundle.test_the_default_destination_is_the_first_visible_folder"></a>
+
+#### [test\_the\_default\_destination\_is\_the\_first\_visible\_folder](./test_support_bundle.py#L303)
+
+```python
+@pytest.mark.parametrize(
+    ("existing", "onedrive", "expected"),
+    [
+        (["Desktop", "OneDrive/Desktop", "Downloads"], True, "Desktop"),
+        (["OneDrive/Desktop", "Downloads"], True, "OneDrive/Desktop"),
+        (["OneDrive/Desktop", "Downloads"], False, "Downloads"),
+        ([], False, ""),
+    ],
+)
+def test_the_default_destination_is_the_first_visible_folder(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, existing: list[str],
+        onedrive: bool, expected: str) -> None
+```
+
+Desktop, then a OneDrive Desktop, then Downloads, then home.
+
 <a id="test.test_sweep"></a>
 
 # [test.test\_sweep](./test_sweep.py#L1)
@@ -8007,6 +8211,63 @@ def test_start_continue_copies_a_stopped_object_checkpoint(
 ```
 
 A planned copy continues from a cancelled run instead of generation 0.
+
+<a id="cli.test_cli_support_bundle"></a>
+
+# [cli.test\_cli\_support\_bundle](./cli/test_cli_support_bundle.py#L1)
+
+Tests for `fim support-bundle`: list, write, and reject bad counts.
+
+<a id="cli.test_cli_support_bundle.planned"></a>
+
+#### [planned](./cli/test_cli_support_bundle.py#L15)
+
+```python
+@pytest.fixture
+def planned(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, object]]
+```
+
+Replace `plan()` with a fixed two-file bundle; record its arguments.
+
+**Returns**:
+
+  One dictionary of keyword arguments per `plan()` call.
+
+<a id="cli.test_cli_support_bundle.test_list_prints_the_contents_and_writes_nothing"></a>
+
+#### [test\_list\_prints\_the\_contents\_and\_writes\_nothing](./cli/test_cli_support_bundle.py#L37)
+
+```python
+def test_list_prints_the_contents_and_writes_nothing(
+        planned: list[dict[str, object]], monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str]) -> None
+```
+
+`--list` is a dry run a person can read before sending anything.
+
+<a id="cli.test_cli_support_bundle.test_output_writes_the_zip_there_and_says_where"></a>
+
+#### [test\_output\_writes\_the\_zip\_there\_and\_says\_where](./cli/test_cli_support_bundle.py#L59)
+
+```python
+def test_output_writes_the_zip_there_and_says_where(
+        planned: list[dict[str, object]], tmp_path: Path,
+        capsys: pytest.CaptureFixture[str]) -> None
+```
+
+The saved path is printed, so the botanist knows what to attach.
+
+<a id="cli.test_cli_support_bundle.test_a_negative_run_count_is_rejected"></a>
+
+#### [test\_a\_negative\_run\_count\_is\_rejected](./cli/test_cli_support_bundle.py#L77)
+
+```python
+def test_a_negative_run_count_is_rejected(
+        planned: list[dict[str, object]],
+        capsys: pytest.CaptureFixture[str]) -> None
+```
+
+A count below zero is a typing mistake, not an empty bundle.
 
 <a id="cli.test_cli_sweep"></a>
 

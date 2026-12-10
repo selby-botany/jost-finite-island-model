@@ -36,11 +36,11 @@ def locations(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]
     )
     monkeypatch.setattr(
         diagnostics,
-        "_preferences_file",
+        "preferences_file",
         lambda: tmp_path / "preferences" / "preferences.json",
     )
     monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "temp"))
-    for name in diagnostics._ONEDRIVE_VARIABLES:
+    for name in diagnostics.ONEDRIVE_VARIABLES:
         monkeypatch.delenv(name, raising=False)
     yield tmp_path
 

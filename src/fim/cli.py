@@ -20,7 +20,15 @@ from typing import Any
 
 import yaml
 
-from fim import __version__, diagnostics, logging_setup, paths, reanalyze, update
+from fim import (
+    __version__,
+    diagnostics,
+    logging_setup,
+    paths,
+    reanalyze,
+    support_bundle,
+    update,
+)
 from fim.cli_objects import add_object_subcommands, command_object
 from fim.cli_sweep import add_sweep_subcommands, command_sweep
 from fim.config.convergence import BATCH_WIDTH
@@ -256,6 +264,7 @@ def _dispatch_command(
         "export": lambda: _command_export(arguments),
         "update": lambda: _command_update(arguments, parser),
         "doctor": lambda: _command_doctor(arguments),
+        "support-bundle": lambda: _command_support_bundle(arguments),
     }
     handler = handlers.get(arguments.command)
     return handler() if handler is not None else None
@@ -285,6 +294,36 @@ def _command_doctor(arguments: argparse.Namespace) -> int:
     logger.info("wrote diagnostic report: %s", saved)
     print(f"Saved this report to {saved}")
     return 1 if diagnostics.has_problem(checks) else 0
+
+
+def _command_support_bundle(arguments: argparse.Namespace) -> int:
+    """Gather logs, diagnostics, and recent run summaries into one zip.
+
+    `fim support-bundle` — `fim.support_bundle`: the zip a botanist
+    attaches to a problem report. `--list` prints what would go in
+    without writing anything.
+
+    Returns:
+        0 once the bundle is written or listed; 2 when `--runs` is
+        negative.
+    """
+    if arguments.runs < 0:
+        print("--runs must be 0 or more", file=sys.stderr)
+        return 2
+    bundle = support_bundle.plan(
+        run_count=arguments.runs, self_test=not arguments.no_self_test
+    )
+    if arguments.list:
+        for entry in bundle.entries:
+            print(f"{entry.archive_name}  ({entry.size} bytes)")
+        for item in bundle.skipped:
+            print(f"skipped: {item}")
+        return 0
+    destination = Path(arguments.output) if arguments.output is not None else None
+    saved = support_bundle.create(bundle, destination)
+    print(f"Saved the support bundle to {saved}")
+    print("Attach this file to an email describing the problem.")
+    return 0
 
 
 def _command_init(arguments: argparse.Namespace) -> int:
@@ -1395,6 +1434,16 @@ def _parser() -> argparse.ArgumentParser:
         help="query the latest GitHub release without downloading",
     )
 
+    _add_support_subcommands(subcommands)
+    return parser
+
+
+def _add_support_subcommands(subcommands: argparse._SubParsersAction[Any]) -> None:
+    """Wire `fim doctor` and `fim support-bundle`, the problem-report commands.
+
+    Split out of `_parser` to keep that function under this project's
+    configured `PLR0915` statement-count limit.
+    """
     doctor_parser = subcommands.add_parser(
         "doctor",
         help="check this computer's setup and save a diagnostic report",
@@ -1409,7 +1458,34 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="skip the tiny test simulation",
     )
-    return parser
+
+    bundle_parser = subcommands.add_parser(
+        "support-bundle",
+        help="gather logs and diagnostics into one zip for a problem report",
+    )
+    bundle_parser.add_argument(
+        "--output",
+        metavar="DIR",
+        help="the folder to save the zip in (default: Desktop, else Downloads)",
+    )
+    bundle_parser.add_argument(
+        "--runs",
+        type=int,
+        default=support_bundle.DEFAULT_RUN_COUNT,
+        metavar="N",
+        help="how many recent runs to include "
+        f"(default: {support_bundle.DEFAULT_RUN_COUNT})",
+    )
+    bundle_parser.add_argument(
+        "--list",
+        action="store_true",
+        help="list what the bundle would contain, without writing it",
+    )
+    bundle_parser.add_argument(
+        "--no-self-test",
+        action="store_true",
+        help="skip the tiny test simulation in diagnostics.txt",
+    )
 
 
 def _add_study_subcommands(subcommands: argparse._SubParsersAction[Any]) -> None:

@@ -23,6 +23,7 @@ $\text{U}$ tags.
 - [Re-analyze a trajectory](#re-analyze-a-trajectory)
 - [Check for updates](#check-for-updates)
 - [Check this computer's setup](#check-this-computers-setup)
+- [Gather files for a problem report](#gather-files-for-a-problem-report)
 - [Desktop GUI (`fim-gui`)](#desktop-gui-fim-gui)
 - [Global flags](#global-flags)
 - [Output schemas](#output-schemas)
@@ -1379,6 +1380,32 @@ with `--no-self-test`), and any earlier crash reports. Each line is
 The report is also saved as `doctor-<time>.txt` beside `fim.log`, or to
 `--output FILE`. The command exits with status 1 when any check finds a
 problem, and 0 otherwise. It does not use the network.
+
+## Gather files for a problem report
+
+```console
+fim support-bundle [--output DIR] [--runs N] [--list] [--no-self-test]
+```
+
+`fim support-bundle` saves one zip file to attach to an email about a
+problem, named `fim-support-<version>-<time>.zip`. It goes on your
+Desktop, or in `Downloads` if there is no Desktop, unless `--output DIR`
+names a folder. The zip holds:
+
+| File | Contents |
+|---|---|
+| `README.txt` | What the zip holds, and any file left out |
+| `diagnostics.txt` | The [`fim doctor`](#check-this-computers-setup) report |
+| `logs/` | `fim.log` and its older copies, the 20 newest crash reports, the 3 newest `doctor-*.txt` reports, and `native-faults.log` if it is not empty |
+| `preferences.json` | The desktop app's saved settings |
+| `runs/` | For the `N` most recent runs (default 5): `manifest.json`, `metadata.json`, `run.json`, `gui-form.json`, `report.json`, `summary.json`, and `config.yaml` |
+
+It does not hold trajectories, images, checkpoints, replicate folders,
+the bundled examples, or anything outside fim's own folders. Files over
+2 MiB are left out and named in `README.txt`. Your home folder's path is
+shown as `~` in every file. `--list` prints what the zip would hold
+without writing it. The command sends nothing anywhere and does not use
+the network.
 
 ## Desktop GUI (`fim-gui`)
 

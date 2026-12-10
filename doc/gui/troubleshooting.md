@@ -164,13 +164,16 @@ If no window and no message appear:
    fim-windows-x64.exe doctor
    set FIM_LOG_LEVEL=debug
    fim-windows-x64.exe > fim-startup.txt 2>&1
+   fim-windows-x64.exe support-bundle
    ```
 
    `doctor` checks the computer's setup, including the WebView2 runtime
-   the desktop app needs, and saves its report beside `fim.log`
+   the desktop app needs
    ([check this computer's setup](../usage.md#check-this-computers-setup)).
-   Send `fim-startup.txt`, the `doctor-*.txt` report, `fim.log`, and what
-   `--version` printed. On
+   `support-bundle` saves a `fim-support-*.zip` file on your Desktop
+   holding the logs, crash reports, and the `doctor` report
+   ([gather files for a problem report](../usage.md#gather-files-for-a-problem-report)).
+   Send that zip, `fim-startup.txt`, and what `--version` printed. On
    Windows, also check **Windows Security > Virus & threat protection >
    Protection history** for anything that mentions fim.
 

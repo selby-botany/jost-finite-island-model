@@ -219,6 +219,7 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
   * [default\_report\_path](#fim.diagnostics.default_report_path)
   * [format\_report](#fim.diagnostics.format_report)
   * [has\_problem](#fim.diagnostics.has_problem)
+  * [preferences\_file](#fim.diagnostics.preferences_file)
   * [write\_report](#fim.diagnostics.write_report)
 * [fim.engine](#fim.engine)
 * [fim.engine.api](#fim.engine.api)
@@ -1730,6 +1731,13 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
   * [StoredRun](#fim.stored.StoredRun)
     * [only](#fim.stored.StoredRun.only)
   * [open\_run](#fim.stored.open_run)
+* [fim.support\_bundle](#fim.support_bundle)
+  * [BundleEntry](#fim.support_bundle.BundleEntry)
+  * [BundlePlan](#fim.support_bundle.BundlePlan)
+  * [bundle\_file\_name](#fim.support_bundle.bundle_file_name)
+  * [create](#fim.support_bundle.create)
+  * [default\_destination](#fim.support_bundle.default_destination)
+  * [plan](#fim.support_bundle.plan)
 * [fim.sweep](#fim.sweep)
   * [SWEEP\_SPEC\_VERSION](#fim.sweep.SWEEP_SPEC_VERSION)
   * [READABLE\_SPEC\_VERSIONS](#fim.sweep.READABLE_SPEC_VERSIONS)
@@ -2501,7 +2509,7 @@ interface includes `init`, `run`, `stats`, `study`, `experiment`, `object`,
 
 <a id="fim.cli.load_config"></a>
 
-#### [load\_config](./cli.py#L111)
+#### [load\_config](./cli.py#L119)
 
 ```python
 def load_config(path: Path | str) -> SimulationParams
@@ -2531,7 +2539,7 @@ re-check any of that.
 
 <a id="fim.cli.main"></a>
 
-#### [main](./cli.py#L158)
+#### [main](./cli.py#L166)
 
 ```python
 def main(argv: Sequence[str] | None = None) -> int
@@ -5951,9 +5959,36 @@ Say whether any check found a problem.
 
   True when at least one check's status is `problem`.
 
+<a id="fim.diagnostics.preferences_file"></a>
+
+#### [preferences\_file](./diagnostics.py#L164)
+
+```python
+def preferences_file() -> Path
+```
+
+Return the desktop app's preferences file path.
+
+Imported lazily, so the command-line tools never load the GUI
+package unless they need this one path.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  The path `fim.gui.preferences.preferences_file_path` names.
+
+
+**Raises**:
+
+- `ImportError` - When the GUI package cannot be imported.
+
 <a id="fim.diagnostics.write_report"></a>
 
-#### [write\_report](./diagnostics.py#L164)
+#### [write\_report](./diagnostics.py#L184)
 
 ```python
 def write_report(text: str, path: Path) -> Path
@@ -38669,6 +38704,155 @@ Open a saved run.
 **Raises**:
 
 - `StoreError` - The directory holds no manifest.
+
+<a id="fim.support_bundle"></a>
+
+# [fim.support\_bundle](./support_bundle.py#L1)
+
+Gather what a problem report needs into one zip a botanist can email.
+
+`plan()` decides what goes in and lists it, so a person (or the desktop
+app's dialog) can see the contents before anything is written.
+`create()` writes the zip. The bundle holds:
+
+- `README.txt`: what the bundle is, what it leaves out, and anything
+  skipped;
+- `diagnostics.txt`: the `fim doctor` report;
+- `logs/`: `fim.log` and its rotated copies, the newest crash reports
+  and `doctor-*.txt` reports, and `native-faults.log` if not empty;
+- `preferences.json`: the desktop app's saved settings;
+- `runs/`: the most recent runs' settings, lifecycle state, saved
+  desktop-app form, and summary results. Trajectories, images,
+  checkpoints, replicate folders, and the bundled examples are left
+  out.
+
+The home folder's path is replaced by `~` in every text file, and files
+over `MAX_FILE_BYTES` are skipped and named in `README.txt`. Nothing is
+sent anywhere: the botanist attaches the file to an email.
+
+Support analysis: `20261209-claude-opus-5-5-fim-support-analysis.md`
+(`selby/restricted`), P1 item 2.
+
+<a id="fim.support_bundle.BundleEntry"></a>
+
+## [BundleEntry Objects](./support_bundle.py#L70)
+
+```python
+@dataclass(frozen=True, slots=True)
+class BundleEntry()
+```
+
+One file in the bundle.
+
+**Arguments**:
+
+- `archive_name` - Its path inside the zip, with `/` separators.
+- `size` - Its size in bytes, before compression.
+- `source` - The file it is read from, or `None` for generated text.
+- `text` - The generated text, when `source` is `None`.
+
+<a id="fim.support_bundle.BundlePlan"></a>
+
+## [BundlePlan Objects](./support_bundle.py#L87)
+
+```python
+@dataclass(frozen=True, slots=True)
+class BundlePlan()
+```
+
+What a bundle would contain.
+
+**Arguments**:
+
+- `entries` - The files, in archive order.
+- `skipped` - Files left out, each as `path (reason)`.
+
+<a id="fim.support_bundle.bundle_file_name"></a>
+
+#### [bundle\_file\_name](./support_bundle.py#L99)
+
+```python
+def bundle_file_name(now: dt.datetime | None = None) -> str
+```
+
+Return the bundle's file name, naming the version and the time.
+
+**Arguments**:
+
+- `now` - The time to stamp; defaults to now.
+
+
+**Returns**:
+
+  For example `fim-support-1.2.0-20261210-113000.zip`.
+
+<a id="fim.support_bundle.create"></a>
+
+#### [create](./support_bundle.py#L113)
+
+```python
+def create(bundle: BundlePlan, destination: Path | None = None) -> Path
+```
+
+Write a planned bundle as one zip.
+
+Written under a temporary name and renamed when complete, so a
+half-written bundle is never mistaken for a whole one.
+
+**Arguments**:
+
+- `bundle` - `plan()`'s result.
+- `destination` - The folder to write into; defaults to
+  `default_destination()`.
+
+
+**Returns**:
+
+  The zip's path.
+
+<a id="fim.support_bundle.default_destination"></a>
+
+#### [default\_destination](./support_bundle.py#L146)
+
+```python
+def default_destination() -> Path
+```
+
+Return the first existing of Desktop, OneDrive Desktop, Downloads, home.
+
+A visible folder, so the botanist can find the file to attach.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  The folder to write the bundle into.
+
+<a id="fim.support_bundle.plan"></a>
+
+#### [plan](./support_bundle.py#L168)
+
+```python
+def plan(*,
+         run_count: int = DEFAULT_RUN_COUNT,
+         self_test: bool = True) -> BundlePlan
+```
+
+Decide what a bundle would contain, without writing anything.
+
+**Arguments**:
+
+- `run_count` - How many of the most recent runs to include.
+- `self_test` - Run the doctor's tiny test simulation for
+  `diagnostics.txt`.
+
+
+**Returns**:
+
+  The planned entries and the files skipped.
 
 <a id="fim.sweep"></a>
 

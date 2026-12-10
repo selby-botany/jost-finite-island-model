@@ -20,6 +20,7 @@ and commands use backticks. Display equations have unique local
 <li><a href="#re-analyze-a-trajectory">Re-analyze a trajectory</a></li>
 <li><a href="#check-for-updates">Check for updates</a></li>
 <li><a href="#check-this-computers-setup">Check this computer's setup</a></li>
+<li><a href="#gather-files-for-a-problem-report">Gather files for a problem report</a></li>
 <li><a href="#desktop-gui-fim-gui">Desktop GUI (<code>fim-gui</code>)</a></li>
 <li><a href="#global-flags">Global flags</a></li>
 <li><a href="#output-schemas">Output schemas</a></li>
@@ -1189,6 +1190,49 @@ with <code>--no-self-test</code>), and any earlier crash reports. Each line is
 <p>The report is also saved as <code>doctor-&lt;time&gt;.txt</code> beside <code>fim.log</code>, or to
 <code>--output FILE</code>. The command exits with status 1 when any check finds a
 problem, and 0 otherwise. It does not use the network.</p>
+<h2 id="gather-files-for-a-problem-report">Gather files for a problem report</h2>
+<pre><code class="language-console">fim support-bundle [--output DIR] [--runs N] [--list] [--no-self-test]
+</code></pre>
+<p><code>fim support-bundle</code> saves one zip file to attach to an email about a
+problem, named <code>fim-support-&lt;version&gt;-&lt;time&gt;.zip</code>. It goes on your
+Desktop, or in <code>Downloads</code> if there is no Desktop, unless <code>--output DIR</code>
+names a folder. The zip holds:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.txt</code></td>
+<td>What the zip holds, and any file left out</td>
+</tr>
+<tr>
+<td><code>diagnostics.txt</code></td>
+<td>The <a href="#check-this-computers-setup"><code>fim doctor</code></a> report</td>
+</tr>
+<tr>
+<td><code>logs/</code></td>
+<td><code>fim.log</code> and its older copies, the 20 newest crash reports, the 3 newest <code>doctor-*.txt</code> reports, and <code>native-faults.log</code> if it is not empty</td>
+</tr>
+<tr>
+<td><code>preferences.json</code></td>
+<td>The desktop app's saved settings</td>
+</tr>
+<tr>
+<td><code>runs/</code></td>
+<td>For the <code>N</code> most recent runs (default 5): <code>manifest.json</code>, <code>metadata.json</code>, <code>run.json</code>, <code>gui-form.json</code>, <code>report.json</code>, <code>summary.json</code>, and <code>config.yaml</code></td>
+</tr>
+</tbody>
+</table>
+<p>It does not hold trajectories, images, checkpoints, replicate folders,
+the bundled examples, or anything outside fim's own folders. Files over
+2 MiB are left out and named in <code>README.txt</code>. Your home folder's path is
+shown as <code>~</code> in every file. <code>--list</code> prints what the zip would hold
+without writing it. The command sends nothing anywhere and does not use
+the network.</p>
 <h2 id="desktop-gui-fim-gui">Desktop GUI (<code>fim-gui</code>)</h2>
 <pre><code class="language-console">fim-gui
 </code></pre>

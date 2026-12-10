@@ -63,7 +63,7 @@ _DOTNET_KEY = r"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
 MINIMUM_DOTNET_RELEASE = 461808
 # `IMAGE_FILE_MACHINE_*` values `IsWow64Process2` reports.
 _WINDOWS_MACHINES = {0x014C: "x86", 0x8664: "AMD64", 0xAA64: "ARM64"}
-_ONEDRIVE_VARIABLES = ("OneDrive", "OneDriveConsumer", "OneDriveCommercial")
+ONEDRIVE_VARIABLES = ("OneDrive", "OneDriveConsumer", "OneDriveCommercial")
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,6 +159,26 @@ def has_problem(checks: Sequence[Check]) -> bool:
         True when at least one check's status is `problem`.
     """
     return any(check.status == "problem" for check in checks)
+
+
+def preferences_file() -> Path:
+    """Return the desktop app's preferences file path.
+
+    Imported lazily, so the command-line tools never load the GUI
+    package unless they need this one path.
+
+    Args:
+        None
+
+    Returns:
+        The path `fim.gui.preferences.preferences_file_path` names.
+
+    Raises:
+        ImportError: When the GUI package cannot be imported.
+    """
+    from fim.gui.preferences import preferences_file_path  # noqa: PLC0415
+
+    return preferences_file_path()
 
 
 def write_report(text: str, path: Path) -> Path:
@@ -260,7 +280,7 @@ def _check_identity() -> Check:
 def _check_onedrive() -> Check:
     """Warn when results live inside a OneDrive-synced folder (Windows)."""
     roots = [
-        Path(os.environ[name]) for name in _ONEDRIVE_VARIABLES if os.environ.get(name)
+        Path(os.environ[name]) for name in ONEDRIVE_VARIABLES if os.environ.get(name)
     ]
     if not roots:
         return Check("OneDrive", "ok", "no OneDrive folder in use")
@@ -287,7 +307,7 @@ def _check_storage() -> Check:
     locations: list[tuple[str, Path]] = [
         ("results directory", paths.results_directory()),
         ("log directory", crash_reports.report_directory()),
-        ("preferences file", _preferences_file().parent),
+        ("preferences file", preferences_file().parent),
         ("temporary directory", Path(tempfile.gettempdir())),
     ]
     status: Status = "ok"
@@ -455,13 +475,6 @@ def _package_version(name: str) -> str:
         return importlib.metadata.version(name)
     except importlib.metadata.PackageNotFoundError:
         return "unknown"
-
-
-def _preferences_file() -> Path:
-    """Return the desktop app's preferences file path (imported lazily)."""
-    from fim.gui.preferences import preferences_file_path  # noqa: PLC0415
-
-    return preferences_file_path()
 
 
 def _probe_directory(location: Path) -> tuple[bool, str]:

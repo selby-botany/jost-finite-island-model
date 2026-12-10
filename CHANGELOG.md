@@ -22,6 +22,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   WebKitGTK on Linux), a tiny test simulation, and earlier crash
   reports. Exits with status 1 when it finds a problem. See
   [check this computer's setup](doc/usage.md#check-this-computers-setup).
+- **`fim support-bundle`.** Saves one zip file to attach to a problem
+  report, on the Desktop by default: the `fim doctor` report, `fim.log`,
+  recent crash reports, the desktop app's settings, and the settings
+  and summary results of the 5 most recent runs. Trajectories, images,
+  and files over 2 MiB are left out, and the home folder's path is
+  shown as `~`. `--list` shows the contents without writing anything.
+  See [gather files for a problem report](doc/usage.md#gather-files-for-a-problem-report).
 - **Open a configuration file by dropping it onto fim.** A single
   `.yaml` file argument (`fim lou-config.yaml`, `fim-gui lou-config.yaml`,
   a file dropped onto the Windows executable, or **Open with**) now opens
