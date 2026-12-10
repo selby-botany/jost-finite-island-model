@@ -154,6 +154,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_run_settings_notice_screen`](#gui.test_run_settings_notice_screen)
   - [`test_runner`](#gui.test_runner)
   - [`test_running_screen`](#gui.test_running_screen)
+  - [`test_safe_mode`](#gui.test_safe_mode)
   - [`test_saved_runs_api`](#gui.test_saved_runs_api)
   - [`test_saved_runs_screen`](#gui.test_saved_runs_screen)
   - [`test_scatter_styles`](#gui.test_scatter_styles)
@@ -2954,6 +2955,39 @@ def test_anything_but_one_existing_configuration_file_stays_a_cli_command(
 ```
 
 A missing file, another suffix, or a real command still reaches the CLI.
+
+<a id="test.test_launcher.test_safe_mode_reaches_the_desktop_app_as_its_variable"></a>
+
+#### [test\_safe\_mode\_reaches\_the\_desktop\_app\_as\_its\_variable](./test_launcher.py#L791)
+
+```python
+@pytest.mark.parametrize(
+    ("arguments", "expected_gui_arguments"),
+    [
+        (["--safe-mode"], []),
+        (["--graphical", "--safe-mode"], []),
+        (["--safe-mode", "CONFIG"], ["CONFIG"]),
+    ],
+)
+def test_safe_mode_reaches_the_desktop_app_as_its_variable(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path, arguments: list[str],
+        expected_gui_arguments: list[str]) -> None
+```
+
+`--safe-mode` is removed and passed on as `FIM_SAFE_MODE=1`.
+
+The variable, not the flag, so a detached relaunch inherits it.
+
+<a id="test.test_launcher.test_safe_mode_on_a_cli_command_is_left_for_the_cli_to_reject"></a>
+
+#### [test\_safe\_mode\_on\_a\_cli\_command\_is\_left\_for\_the\_cli\_to\_reject](./test_launcher.py#L823)
+
+```python
+def test_safe_mode_on_a_cli_command_is_left_for_the_cli_to_reject(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+`fim run x.yaml --safe-mode` reaches the CLI as typed, with no variable.
 
 <a id="test.test_logging_setup"></a>
 
@@ -14750,7 +14784,7 @@ orphan process" cleanup line for the same job.
 
 <a id="gui.conftest.examples_seeding"></a>
 
-#### [examples\_seeding](./gui/conftest.py#L1270)
+#### [examples\_seeding](./gui/conftest.py#L1283)
 
 ```python
 @pytest.fixture
@@ -14766,7 +14800,7 @@ test usually also installs a fixture bundle by patching
 
 <a id="gui.conftest.fast_scalar_run_settings"></a>
 
-#### [fast\_scalar\_run\_settings](./gui/conftest.py#L1284)
+#### [fast\_scalar\_run\_settings](./gui/conftest.py#L1297)
 
 ```python
 @pytest.fixture
@@ -14803,7 +14837,7 @@ before `Api()`/`create_window()` ever reads it.
 
 <a id="gui.conftest.short_scalar_run_settings"></a>
 
-#### [short\_scalar\_run\_settings](./gui/conftest.py#L1330)
+#### [short\_scalar\_run\_settings](./gui/conftest.py#L1343)
 
 ```python
 @pytest.fixture
@@ -14818,7 +14852,7 @@ a few thousand generations): the cap is a few hundred generations.
 
 <a id="gui.conftest.unreachable_convergence_run_settings"></a>
 
-#### [unreachable\_convergence\_run\_settings](./gui/conftest.py#L1354)
+#### [unreachable\_convergence\_run\_settings](./gui/conftest.py#L1367)
 
 ```python
 @pytest.fixture
@@ -14859,7 +14893,7 @@ fixture that builds one) in a test's own parameter list.
 
 <a id="gui.conftest.fast_batch_run_settings"></a>
 
-#### [fast\_batch\_run\_settings](./gui/conftest.py#L1400)
+#### [fast\_batch\_run\_settings](./gui/conftest.py#L1413)
 
 ```python
 @pytest.fixture
@@ -14876,7 +14910,7 @@ batch (`n_replicates > 1` is the GUI's own scalar-vs-batch toggle,
 
 <a id="gui.conftest.unreachable_batch_run_settings"></a>
 
-#### [unreachable\_batch\_run\_settings](./gui/conftest.py#L1427)
+#### [unreachable\_batch\_run\_settings](./gui/conftest.py#L1440)
 
 ```python
 @pytest.fixture
@@ -14903,7 +14937,7 @@ reporting.)
 
 <a id="gui.conftest.staggered_batch_run_settings"></a>
 
-#### [staggered\_batch\_run\_settings](./gui/conftest.py#L1463)
+#### [staggered\_batch\_run\_settings](./gui/conftest.py#L1476)
 
 ```python
 @pytest.fixture
@@ -29720,6 +29754,101 @@ run`, above, caught that intermittently on CI (`selectorHidden`
 `True` right after the first progress message); this pins the same
 invariant with no timing window at all, driving the three steps in
 their real order synchronously.
+
+<a id="gui.test_safe_mode"></a>
+
+# [gui.test\_safe\_mode](./gui/test_safe_mode.py#L1)
+
+Tests for the desktop app's safe mode (`fim.gui.app`).
+
+Safe mode starts with default settings kept in a temporary preferences
+file, so a saved setting that stops the app from starting can be
+stepped around. The Shift key and the temporary folder are replaced,
+and `main` is stopped right after it builds the `Api`, so no window
+opens and each test is a pure function of its commit.
+
+<a id="gui.test_safe_mode.temporary_folders"></a>
+
+#### [temporary\_folders](./gui/test_safe_mode.py#L45)
+
+```python
+@pytest.fixture
+def temporary_folders(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch) -> list[Callable[..., Any]]
+```
+
+Make safe mode's temporary folder `tmp_path / "safe"`.
+
+**Returns**:
+
+  The cleanups `main` registered with `atexit`, not run.
+
+<a id="gui.test_safe_mode.test_safe_mode_is_asked_for_by_flag_variable_or_shift_key"></a>
+
+#### [test\_safe\_mode\_is\_asked\_for\_by\_flag\_variable\_or\_shift\_key](./gui/test_safe_mode.py#L79)
+
+```python
+@pytest.mark.parametrize(
+    ("flag", "variable", "shift", "expected"),
+    [
+        (True, None, False, "--safe-mode"),
+        (False, "1", False, "FIM_SAFE_MODE=1"),
+        (False, None, True, "Shift held at start"),
+        (False, "0", False, None),
+        (False, None, False, None),
+    ],
+)
+def test_safe_mode_is_asked_for_by_flag_variable_or_shift_key(
+        monkeypatch: pytest.MonkeyPatch, flag: bool, variable: str | None,
+        shift: bool, expected: str | None) -> None
+```
+
+Each way in names itself, for the log; nothing else turns it on.
+
+<a id="gui.test_safe_mode.test_entering_safe_mode_uses_a_fresh_preferences_file"></a>
+
+#### [test\_entering\_safe\_mode\_uses\_a\_fresh\_preferences\_file](./gui/test_safe_mode.py#L94)
+
+```python
+def test_entering_safe_mode_uses_a_fresh_preferences_file(
+        tmp_path: Path, temporary_folders: list[Callable[..., Any]]) -> None
+```
+
+Defaults, Welcome dismissed, and the folder removed at exit.
+
+<a id="gui.test_safe_mode.test_a_safe_mode_api_shows_the_banner_first"></a>
+
+#### [test\_a\_safe\_mode\_api\_shows\_the\_banner\_first](./gui/test_safe_mode.py#L108)
+
+```python
+def test_a_safe_mode_api_shows_the_banner_first() -> None
+```
+
+The page's first startup warning says safe mode is on and how to leave.
+
+<a id="gui.test_safe_mode.test_main_in_safe_mode_ignores_saved_settings_and_leaves_them_alone"></a>
+
+#### [test\_main\_in\_safe\_mode\_ignores\_saved\_settings\_and\_leaves\_them\_alone](./gui/test_safe_mode.py#L115)
+
+```python
+@pytest.mark.parametrize("safe_mode", [False, True])
+def test_main_in_safe_mode_ignores_saved_settings_and_leaves_them_alone(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        temporary_folders: list[Callable[..., Any]], safe_mode: bool) -> None
+```
+
+A saved results location is not applied, and the saved file is untouched.
+
+<a id="gui.test_safe_mode.test_the_launcher_names_the_same_environment_variable"></a>
+
+#### [test\_the\_launcher\_names\_the\_same\_environment\_variable](./gui/test_safe_mode.py#L160)
+
+```python
+def test_the_launcher_names_the_same_environment_variable() -> None
+```
+
+`fim --safe-mode` passes on the variable `fim-gui` reads.
 
 <a id="gui.test_saved_runs_api"></a>
 

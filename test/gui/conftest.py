@@ -1079,6 +1079,19 @@ def _stub_crash_hook_install(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _release_the_shift_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the live keyboard out of `fim.gui.app.main`'s safe-mode check.
+
+    `_shift_key_held` reads the real Shift key on Windows and macOS, so
+    a developer holding Shift while the suite runs would otherwise put
+    every `main` call into safe mode. `test_safe_mode.py` sets it
+    explicitly where it matters.
+    """
+    monkeypatch.setattr(app_module, "_shift_key_held", lambda: False)
+    monkeypatch.delenv(app_module.SAFE_MODE_ENVIRONMENT_VARIABLE, raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_path_overrides() -> Iterator[None]:
     """Restore every `fim.paths`/`fim.gui.preferences` override after each test.
 

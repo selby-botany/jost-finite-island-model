@@ -51,6 +51,11 @@ KEYBOARD_INTERRUPT_EXIT_STATUS = 130
 # A single argument with one of these suffixes, naming an existing file,
 # opens that configuration in the GUI (`_configuration_file_argument`).
 CONFIGURATION_FILE_SUFFIXES = frozenset({".yaml", ".yml"})
+# Starts the desktop app in safe mode, as `fim-gui --safe-mode` does;
+# passed on as this variable, `fim.gui.app.SAFE_MODE_ENVIRONMENT_VARIABLE`
+# (spelled out so this module never imports the GUI to learn it).
+SAFE_MODE_FLAG = "--safe-mode"
+SAFE_MODE_ENVIRONMENT_VARIABLE = "FIM_SAFE_MODE"
 HOLD_CONSOLE_PROMPT = (
     "\nfim stopped with an error, shown above. Press Enter to close this window."
 )
@@ -107,7 +112,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     # below says which front end it went to.
     logger.info("starting %s", crash_reports.identity_line())
 
-    arguments = sys.argv[1:] if argv is None else list(argv)
+    original_arguments = sys.argv[1:] if argv is None else list(argv)
+    # `--safe-mode` belongs to the desktop app: removed here so the GUI
+    # branches below match as usual, and passed on as `FIM_SAFE_MODE`,
+    # which a detached relaunch inherits. The CLI never sees it removed.
+    safe_mode = SAFE_MODE_FLAG in original_arguments
+    arguments = [item for item in original_arguments if item != SAFE_MODE_FLAG]
+    if safe_mode and not _dispatches_to_gui(arguments):
+        arguments = original_arguments
+    elif safe_mode:
+        os.environ[SAFE_MODE_ENVIRONMENT_VARIABLE] = "1"
     if arguments and arguments[0] == "--gui-job":
         # Internal only: GUI-owned work runs in an isolated process. Keep
         # this dispatch ahead of the public CLI parser.
@@ -148,6 +162,25 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         result = cli_main(arguments)
     return result
+
+
+def _dispatches_to_gui(arguments: Sequence[str]) -> bool:
+    """Say whether `main` would send `arguments` to the desktop app.
+
+    Args:
+        arguments: The command-line arguments, excluding the program
+            name and any `--safe-mode`.
+
+    Returns:
+        `True` for no arguments, `--graphical` with or without
+        `--detach`, or a single configuration file.
+    """
+    return (
+        not arguments
+        or list(arguments) == ["--graphical"]
+        or sorted(arguments) == ["--detach", "--graphical"]
+        or _configuration_file_argument(arguments) is not None
+    )
 
 
 def _configuration_file_argument(arguments: Sequence[str]) -> Path | None:

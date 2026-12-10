@@ -83,6 +83,7 @@ default `pytest` run.
 | `test_results_screen.py` | 7 | yes | The run view's `completed` state for a single scalar run, including the $\sigma$-band and predicted-equilibrium overlays. |
 | `test_runner.py` | 9 | no | `fim.gui.runner` — `ProgressThrottle`'s clock-driven predicate, and a real background thread running a real `fim.engine.simulate_params` call. |
 | `test_running_screen.py` | 6 | yes | The running screen: starting a real background run and the page reacting to its progress/done/cancelled messages, including the live-updating trajectory panel. |
+| `test_safe_mode.py` | 10 | no | Safe mode: the flag, `FIM_SAFE_MODE`, and Shift; a temporary preferences file of defaults; the banner; a saved storage location neither applied nor changed. |
 | `test_shutdown_deadman.py` | 14 | no | The GUI's own shutdown deadman timer (`fim.gui.app`) — window-free; armed only after `webview.start()` has already returned. |
 | `test_startup_configuration.py` | 1 | yes | A configuration file given at launch opens in Configure, holding the file's values. |
 | `test_store.py` | 21 | no | `GuiProgressStore`/`LiveProgressStore`/`RunCancelledError` against an in-memory trajectory fake or plain files, no thread and no real subprocess. |

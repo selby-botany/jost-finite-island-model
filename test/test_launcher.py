@@ -778,3 +778,61 @@ def test_anything_but_one_existing_configuration_file_stays_a_cli_command(
     launcher.main(arguments)
 
     assert received == [arguments]
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected_gui_arguments"),
+    [
+        (["--safe-mode"], []),
+        (["--graphical", "--safe-mode"], []),
+        (["--safe-mode", "CONFIG"], ["CONFIG"]),
+    ],
+)
+def test_safe_mode_reaches_the_desktop_app_as_its_variable(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    arguments: list[str],
+    expected_gui_arguments: list[str],
+) -> None:
+    """`--safe-mode` is removed and passed on as `FIM_SAFE_MODE=1`.
+
+    The variable, not the flag, so a detached relaunch inherits it.
+    """
+    monkeypatch.delenv(launcher.SAFE_MODE_ENVIRONMENT_VARIABLE, raising=False)
+    configuration = tmp_path / "lou.yaml"
+    configuration.write_text(fim.cli.STARTER_CONFIG, encoding="utf-8")
+    received: list[tuple[Sequence[str] | None, str | None]] = []
+
+    def fake_gui_main(argv: Sequence[str] | None = None) -> int:
+        received.append((argv, os.environ.get(launcher.SAFE_MODE_ENVIRONMENT_VARIABLE)))
+        return 0
+
+    def fail_if_called(argv: Sequence[str] | None = None) -> int:
+        pytest.fail("cli.main was called")
+
+    monkeypatch.setattr(fim.gui.app, "main", fake_gui_main)
+    monkeypatch.setattr(fim.cli, "main", fail_if_called)
+    expand = {"CONFIG": str(configuration)}
+
+    status = launcher.main([expand.get(item, item) for item in arguments])
+
+    assert status == 0
+    assert received == [([expand.get(i, i) for i in expected_gui_arguments], "1")]
+
+
+def test_safe_mode_on_a_cli_command_is_left_for_the_cli_to_reject(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`fim run x.yaml --safe-mode` reaches the CLI as typed, with no variable."""
+    monkeypatch.delenv(launcher.SAFE_MODE_ENVIRONMENT_VARIABLE, raising=False)
+    received: list[Sequence[str] | None] = []
+
+    def fake_cli_main(argv: Sequence[str] | None = None) -> int:
+        received.append(argv)
+        return 2
+
+    monkeypatch.setattr(fim.cli, "main", fake_cli_main)
+
+    assert launcher.main(["run", "x.yaml", "--safe-mode"]) == 2
+    assert received == [["run", "x.yaml", "--safe-mode"]]
+    assert launcher.SAFE_MODE_ENVIRONMENT_VARIABLE not in os.environ

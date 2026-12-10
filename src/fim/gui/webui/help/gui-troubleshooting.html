@@ -11,6 +11,7 @@
 <li><a href="#closing-the-window">Closing the window</a></li>
 <li><a href="#if-the-window-closes-but-fim-keeps-running">If the window closes but fim keeps running</a></li>
 <li><a href="#settings-were-reset">Settings were reset</a></li>
+<li><a href="#start-with-default-settings-safe-mode">Start with default settings (safe mode)</a></li>
 <li><a href="#report-a-problem">Report a problem</a></li>
 <li><a href="#the-app-does-not-open-or-stops-unexpectedly">The app does not open, or stops unexpectedly</a></li>
 <li><a href="#logs-and-diagnostics">Logs and diagnostics</a></li>
@@ -133,6 +134,24 @@ seconds, or <code>0</code> to disable the forced exit, before launching:</p>
 defaults, and keeps the invalid file as
 <code>preferences.invalid-&lt;timestamp&gt;.json</code>. See
 <a href="#" data-fim-help="gui-settings" data-fim-anchor="where-preferences-are-stored">where preferences are stored</a>.</p>
+<h2 id="start-with-default-settings-safe-mode">Start with default settings (safe mode)</h2>
+<p>Safe mode starts the app with default settings, without using or
+changing your saved ones. Use it when the app stopped working after a
+change in Settings, or does not open. Your results are not affected.
+To start in safe mode, use one of these:</p>
+<ul>
+<li>Hold <strong>Shift</strong> while you start fim, until the window appears
+(Windows and macOS).</li>
+<li>Run <code>fim-windows-x64.exe --safe-mode</code> on Windows, <code>fim --safe-mode</code>
+on macOS and Linux, or <code>fim-gui --safe-mode</code>.</li>
+<li>Set the environment variable <code>FIM_SAFE_MODE=1</code> before you start fim.</li>
+</ul>
+<p>A banner says the app is in safe mode. It uses the default storage
+location, even if Settings names another one, and Settings changes last
+only until you close the app. To leave safe mode, close the app and
+start it again normally. If the app works in safe mode but not
+normally, a saved setting is the cause: send a
+<a href="#report-a-problem">support bundle</a>, which holds <code>preferences.json</code>.</p>
 <h2 id="report-a-problem">Report a problem</h2>
 <p>When the app is open, the <strong>Help</strong> menu gathers what a problem report
 needs:</p>
@@ -185,6 +204,10 @@ If it is there, end it before trying again.</p>
 <li>
 <p>Look in the <code>logs</code> folder for a <code>crash-*.txt</code> file, even if no message
 appeared.</p>
+</li>
+<li>
+<p>Try <a href="#start-with-default-settings-safe-mode">safe mode</a>: hold
+<strong>Shift</strong> while you start fim, until the window appears.</p>
 </li>
 <li>
 <p>On Windows, start fim from a Command Prompt in the folder that holds

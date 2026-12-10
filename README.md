@@ -155,6 +155,11 @@ in a Command Prompt). It saves a `fim-support-*.zip` file on your
 Desktop to attach to an email. See
 [gather files for a problem report](doc/usage.md#gather-files-for-a-problem-report).
 
+If fim stopped working after a change in Settings, hold **Shift** while
+you start it, until the window appears. It opens in safe mode, with
+default settings. See
+[safe mode](doc/gui/troubleshooting.md#start-with-default-settings-safe-mode).
+
 On Windows, if `fim.exe` was started from File Explorer and stops with
 an error, its window stays open until you press **Enter**, so the
 message can be read or photographed.

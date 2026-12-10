@@ -9,6 +9,7 @@ modules used by the command-line interface.
 from __future__ import annotations
 
 import argparse
+import atexit
 import base64
 import binascii
 import contextlib
@@ -21,9 +22,11 @@ import multiprocessing
 import os
 import queue
 import re
+import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import webbrowser
@@ -279,6 +282,21 @@ _SHUTDOWN_DEADMAN_EXIT_CODE: Final[int] = 3
 # sweep to wind down. Well inside `_SHUTDOWN_DEADMAN_SECONDS`, which is
 # armed first; `test_shutdown_deadman.py` pins that relationship.
 _STOP_ON_CLOSE_SECONDS: Final[float] = 10.0
+
+# Safe mode (`--safe-mode`, this variable set to `1`, or Shift held at
+# start): default settings, kept in a temporary preferences file, so a
+# saved setting that stops the app from starting can be stepped around.
+SAFE_MODE_ENVIRONMENT_VARIABLE: Final = "FIM_SAFE_MODE"
+SAFE_MODE_WARNING: Final = (
+    "Safe mode: fim started with default settings and is not using your "
+    "saved ones. Changes you make in Settings last only until fim closes. "
+    "To leave safe mode, close fim and start it again normally."
+)
+# The Shift key, as Windows `GetAsyncKeyState` and macOS
+# `NSEvent.modifierFlags` name it.
+_WINDOWS_SHIFT_KEY: Final = 0x10
+_WINDOWS_KEY_DOWN: Final = 0x8000
+_MACOS_SHIFT_MODIFIER: Final = 1 << 17
 
 
 def _derived_convergence_note(params: SimulationParams) -> str:
@@ -2075,6 +2093,7 @@ class Api:
         ) = None,
         on_batch_progress: Callable[[dict[str, object]], None] | None = None,
         preferences_path: Path | None = None,
+        safe_mode: bool = False,
     ) -> None:
         """Start with no run in flight.
 
@@ -2128,6 +2147,8 @@ class Api:
                 `preferences_file_path()`'s own real, platform-specific
                 location; overridable so a test never touches — or
                 collides with — a real user's saved preferences.
+            safe_mode: This launch is in safe mode (`main`); the page
+                shows `SAFE_MODE_WARNING` as its first startup warning.
         """
         self._cancel_event: threading.Event | None = None
         # JobAdmission is the source of truth: it admits multiple jobs
@@ -2204,6 +2225,8 @@ class Api:
         preferences, warning = load_preferences(self._preferences_path)
         self._preferences: GuiPreferences = preferences
         self._startup_warnings: list[str] = [warning] if warning is not None else []
+        if safe_mode:
+            self._startup_warnings.insert(0, SAFE_MODE_WARNING)
         # Set by the first `ping`, which the page sends once it has
         # loaded and reached the bridge: the last INFO startup milestone.
         self._page_connected = False
@@ -11500,11 +11523,92 @@ def _gui_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--log-directory", metavar="PATH")
     parser.add_argument("--preferences-file", metavar="PATH")
     parser.add_argument("--logging-config", metavar="PATH")
+    parser.add_argument(
+        "--safe-mode",
+        action="store_true",
+        help="start with default settings, without saving changes to them",
+    )
     # Optional: a configuration file to open in Configure at startup.
     # `fim.launcher` passes it for a file dropped onto the executable or
     # opened with it (**Open with**).
     parser.add_argument("configuration", nargs="?", metavar="CONFIG")
     return parser
+
+
+def _enter_safe_mode() -> Path:
+    """Point this launch at a temporary preferences file holding defaults.
+
+    Every setting is the default, the saved results location is never
+    applied (`_apply_saved_results_location_override` reads this file,
+    which names none), and nothing this launch saves reaches the real
+    preferences file. The Welcome panel is marked dismissed, so safe
+    mode opens straight onto the usual first screen. The folder is
+    removed when the process exits.
+
+    Args:
+        None
+
+    Returns:
+        The temporary preferences file.
+    """
+    folder = Path(tempfile.mkdtemp(prefix="fim-safe-mode-"))
+    atexit.register(shutil.rmtree, folder, ignore_errors=True)
+    path = folder / "preferences.json"
+    save_preferences(path, GuiPreferences(welcome_dismissed=True))
+    set_preferences_file_override(path)
+    return path
+
+
+def _safe_mode_reason(arguments: argparse.Namespace) -> str | None:
+    """Say why this launch is in safe mode, or `None` when it is not.
+
+    Args:
+        arguments: `_gui_argument_parser`'s result.
+
+    Returns:
+        `--safe-mode`, `FIM_SAFE_MODE=1`, or `Shift held at start`; or
+        `None`.
+    """
+    reason: str | None = None
+    if arguments.safe_mode:
+        reason = "--safe-mode"
+    elif os.environ.get(SAFE_MODE_ENVIRONMENT_VARIABLE) == "1":
+        reason = f"{SAFE_MODE_ENVIRONMENT_VARIABLE}=1"
+    elif _shift_key_held():
+        reason = "Shift held at start"
+    return reason
+
+
+def _shift_key_held() -> bool:
+    """Say whether Shift is held down right now (Windows and macOS only).
+
+    Lets a botanist reach safe mode from a double-click: hold Shift
+    while fim starts. Linux has no portable way to ask before a window
+    exists, so it always answers `False` there. Never raises: a failed
+    check only means no safe mode.
+
+    Args:
+        None
+
+    Returns:
+        `True` when Shift is down.
+    """
+    held = False
+    try:
+        if sys.platform == "win32":
+            import ctypes  # noqa: PLC0415 -- Windows-only
+
+            state = ctypes.windll.user32.GetAsyncKeyState(_WINDOWS_SHIFT_KEY)
+            held = bool(state & _WINDOWS_KEY_DOWN)
+        elif sys.platform == "darwin":
+            from AppKit import NSEvent  # noqa: PLC0415
+
+            held = bool(NSEvent.modifierFlags() & _MACOS_SHIFT_MODIFIER)
+    except Exception as error:
+        # Deliberately broad: a missing library or an unusual desktop
+        # must never stop the app from starting.
+        logger.debug("could not read the Shift key: %s", error)
+    return held
 
 
 def _apply_saved_results_location_override() -> None:
@@ -11604,6 +11708,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ValueError, OSError, yaml.YAMLError) as error:
         print(f"fim: error: {error}", file=sys.stderr)
         return 2
+    # Before the saved results location is read: safe mode replaces the
+    # preferences file that location comes from.
+    safe_mode_reason = _safe_mode_reason(arguments)
+    if safe_mode_reason is not None:
+        logger.info(
+            "safe mode (%s): default settings in %s",
+            safe_mode_reason,
+            _enter_safe_mode(),
+        )
     _apply_saved_results_location_override()
     # INFO startup milestones (the file handler always records INFO):
     # in a short log from a launch that never showed a window, the last
@@ -11630,7 +11743,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     threading.Thread(
         target=_seed_bundled_examples, name="fim-seed-examples", daemon=True
     ).start()
-    api = Api()
+    api = Api(safe_mode=safe_mode_reason is not None)
     if arguments.configuration is not None:
         api.queue_startup_configuration(Path(arguments.configuration))
     window = create_window(api=api)

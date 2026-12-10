@@ -36,6 +36,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   version info** copies one line naming the version and platform.
   **About fim** now shows where results, logs, and preferences are kept.
   See [report a problem](doc/gui/troubleshooting.md#report-a-problem).
+- **Safe mode.** Hold Shift while the desktop app starts (Windows and
+  macOS), or use `--safe-mode` or `FIM_SAFE_MODE=1`, to open it with
+  default settings. The saved settings, including a changed storage
+  location, are neither used nor changed, and a banner says safe mode
+  is on. See
+  [safe mode](doc/gui/troubleshooting.md#start-with-default-settings-safe-mode).
 - **Open a configuration file by dropping it onto fim.** A single
   `.yaml` file argument (`fim lou-config.yaml`, `fim-gui lou-config.yaml`,
   a file dropped onto the Windows executable, or **Open with**) now opens

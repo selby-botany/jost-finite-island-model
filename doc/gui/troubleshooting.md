@@ -12,6 +12,7 @@
 - [Closing the window](#closing-the-window)
 - [If the window closes but fim keeps running](#if-the-window-closes-but-fim-keeps-running)
 - [Settings were reset](#settings-were-reset)
+- [Start with default settings (safe mode)](#start-with-default-settings-safe-mode)
 - [Report a problem](#report-a-problem)
 - [The app does not open, or stops unexpectedly](#the-app-does-not-open-or-stops-unexpectedly)
 - [Logs and diagnostics](#logs-and-diagnostics)
@@ -139,6 +140,26 @@ defaults, and keeps the invalid file as
 `preferences.invalid-<timestamp>.json`. See
 [where preferences are stored](settings.md#where-preferences-are-stored).
 
+## Start with default settings (safe mode)
+
+Safe mode starts the app with default settings, without using or
+changing your saved ones. Use it when the app stopped working after a
+change in Settings, or does not open. Your results are not affected.
+To start in safe mode, use one of these:
+
+- Hold **Shift** while you start fim, until the window appears
+  (Windows and macOS).
+- Run `fim-windows-x64.exe --safe-mode` on Windows, `fim --safe-mode`
+  on macOS and Linux, or `fim-gui --safe-mode`.
+- Set the environment variable `FIM_SAFE_MODE=1` before you start fim.
+
+A banner says the app is in safe mode. It uses the default storage
+location, even if Settings names another one, and Settings changes last
+only until you close the app. To leave safe mode, close the app and
+start it again normally. If the app works in safe mode but not
+normally, a saved setting is the cause: send a
+[support bundle](#report-a-problem), which holds `preferences.json`.
+
 ## Report a problem
 
 When the app is open, the **Help** menu gathers what a problem report
@@ -173,7 +194,9 @@ If no window and no message appear:
    If it is there, end it before trying again.
 3. Look in the `logs` folder for a `crash-*.txt` file, even if no message
    appeared.
-4. On Windows, start fim from a Command Prompt in the folder that holds
+4. Try [safe mode](#start-with-default-settings-safe-mode): hold
+   **Shift** while you start fim, until the window appears.
+5. On Windows, start fim from a Command Prompt in the folder that holds
    it, saving everything it prints to a file. Use the file name you
    downloaded:
 

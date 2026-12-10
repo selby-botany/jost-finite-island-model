@@ -1428,6 +1428,12 @@ does the same. The file opens in a new document on Configure, as
 is reported in the warning banner. Any other argument, including a
 `.yaml` path that does not exist, is read as a command.
 
+`--safe-mode` (`fim --safe-mode`, `fim --graphical --safe-mode`,
+`fim-gui --safe-mode`), the environment variable `FIM_SAFE_MODE=1`, or
+holding Shift while the app starts (Windows and macOS) opens the app
+with default settings, without using or changing the saved ones. See
+[safe mode](gui/troubleshooting.md#start-with-default-settings-safe-mode).
+
 The desktop app has its own guide, bundled offline in the app under
 **Help > Desktop help**: the [desktop app guide](gui/README.md). It covers:
 
