@@ -166,6 +166,8 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_statistics_cell_estimate_screen`](#gui.test_statistics_cell_estimate_screen)
   - [`test_statistics_shown_screen`](#gui.test_statistics_shown_screen)
   - [`test_store`](#gui.test_store)
+  - [`test_support_api`](#gui.test_support_api)
+  - [`test_support_menu`](#gui.test_support_menu)
   - [`test_sweep_api`](#gui.test_sweep_api)
   - [`test_sweep_compare_screen`](#gui.test_sweep_compare_screen)
   - [`test_sweep_results_screen`](#gui.test_sweep_results_screen)
@@ -18788,7 +18790,7 @@ Configure/View included) was written under.
 
 <a id="gui.test_app_api.test_build_menu_dispatches_document_actions_to_workspace"></a>
 
-#### [test\_build\_menu\_dispatches\_document\_actions\_to\_workspace](./gui/test_app_api.py#L5725)
+#### [test\_build\_menu\_dispatches\_document\_actions\_to\_workspace](./gui/test_app_api.py#L5729)
 
 ```python
 def test_build_menu_dispatches_document_actions_to_workspace() -> None
@@ -18798,7 +18800,7 @@ Native document menu items dispatch through the workspace API.
 
 <a id="gui.test_app_api.test_no_menu_title_contains_a_paren"></a>
 
-#### [test\_no\_menu\_title\_contains\_a\_paren](./gui/test_app_api.py#L5776)
+#### [test\_no\_menu\_title\_contains\_a\_paren](./gui/test_app_api.py#L5780)
 
 ```python
 def test_no_menu_title_contains_a_paren() -> None
@@ -18822,7 +18824,7 @@ rather than crashing a real Linux build the same way.
 
 <a id="gui.test_app_api.test_open_external_link_opens_the_os_default_browser"></a>
 
-#### [test\_open\_external\_link\_opens\_the\_os\_default\_browser](./gui/test_app_api.py#L5801)
+#### [test\_open\_external\_link\_opens\_the\_os\_default\_browser](./gui/test_app_api.py#L5805)
 
 ```python
 def test_open_external_link_opens_the_os_default_browser(
@@ -18836,7 +18838,7 @@ follows for OS-dispatched actions — no real browser opens in a test.
 
 <a id="gui.test_app_api.test_get_about_info_reports_the_dev_checkout_commit"></a>
 
-#### [test\_get\_about\_info\_reports\_the\_dev\_checkout\_commit](./gui/test_app_api.py#L5881)
+#### [test\_get\_about\_info\_reports\_the\_dev\_checkout\_commit](./gui/test_app_api.py#L5885)
 
 ```python
 def test_get_about_info_reports_the_dev_checkout_commit(
@@ -18853,7 +18855,7 @@ process's own live value, so the assertion is exact either way.
 
 <a id="gui.test_app_api.test_main_returns_2_on_a_malformed_fim_log_level"></a>
 
-#### [test\_main\_returns\_2\_on\_a\_malformed\_fim\_log\_level](./gui/test_app_api.py#L5940)
+#### [test\_main\_returns\_2\_on\_a\_malformed\_fim\_log\_level](./gui/test_app_api.py#L5944)
 
 ```python
 def test_main_returns_2_on_a_malformed_fim_log_level(
@@ -18880,7 +18882,7 @@ testing standard forbids.
 
 <a id="gui.test_app_api.test_main_logging_config_flag_wins_over_fim_logging_config_env_var"></a>
 
-#### [test\_main\_logging\_config\_flag\_wins\_over\_fim\_logging\_config\_env\_var](./gui/test_app_api.py#L5998)
+#### [test\_main\_logging\_config\_flag\_wins\_over\_fim\_logging\_config\_env\_var](./gui/test_app_api.py#L6002)
 
 ```python
 def test_main_logging_config_flag_wins_over_fim_logging_config_env_var(
@@ -18895,7 +18897,7 @@ instead of successfully applying the flag's own valid one.
 
 <a id="gui.test_app_api.test_main_honors_fim_logging_config_env_var_with_no_flag"></a>
 
-#### [test\_main\_honors\_fim\_logging\_config\_env\_var\_with\_no\_flag](./gui/test_app_api.py#L6035)
+#### [test\_main\_honors\_fim\_logging\_config\_env\_var\_with\_no\_flag](./gui/test_app_api.py#L6039)
 
 ```python
 def test_main_honors_fim_logging_config_env_var_with_no_flag(
@@ -18914,7 +18916,7 @@ coverage for this exact call path.
 
 <a id="gui.test_app_api.test_main_applies_root_results_directory_log_directory_and_preferences_file"></a>
 
-#### [test\_main\_applies\_root\_results\_directory\_log\_directory\_and\_preferences\_file](./gui/test_app_api.py#L6076)
+#### [test\_main\_applies\_root\_results\_directory\_log\_directory\_and\_preferences\_file](./gui/test_app_api.py#L6080)
 
 ```python
 def test_main_applies_root_results_directory_log_directory_and_preferences_file(
@@ -18931,7 +18933,7 @@ just before that.
 
 <a id="gui.test_app_api.test_initial_window_size_is_the_largest_polite_16_by_9"></a>
 
-#### [test\_initial\_window\_size\_is\_the\_largest\_polite\_16\_by\_9](./gui/test_app_api.py#L6124)
+#### [test\_initial\_window\_size\_is\_the\_largest\_polite\_16\_by\_9](./gui/test_app_api.py#L6128)
 
 ```python
 @pytest.mark.parametrize(
@@ -18952,7 +18954,7 @@ The window is 16:9, inside the display with a margin, and capped.
 
 <a id="gui.test_app_api.test_deleting_a_study_leaves_its_experiment_without_a_dangling_listing"></a>
 
-#### [test\_deleting\_a\_study\_leaves\_its\_experiment\_without\_a\_dangling\_listing](./gui/test_app_api.py#L6136)
+#### [test\_deleting\_a\_study\_leaves\_its\_experiment\_without\_a\_dangling\_listing](./gui/test_app_api.py#L6140)
 
 ```python
 def test_deleting_a_study_leaves_its_experiment_without_a_dangling_listing(
@@ -18963,7 +18965,7 @@ After a Study is deleted, its Experiment counts and lists only what exists.
 
 <a id="gui.test_app_api.test_list_studies_reports_closed_and_a_lifecycle_summary"></a>
 
-#### [test\_list\_studies\_reports\_closed\_and\_a\_lifecycle\_summary](./gui/test_app_api.py#L6153)
+#### [test\_list\_studies\_reports\_closed\_and\_a\_lifecycle\_summary](./gui/test_app_api.py#L6157)
 
 ```python
 def test_list_studies_reports_closed_and_a_lifecycle_summary(
@@ -18974,7 +18976,7 @@ Home receives each group's open/closed flag and its derived summary.
 
 <a id="gui.test_app_api.test_set_study_closed_reports_a_refusal_as_a_message"></a>
 
-#### [test\_set\_study\_closed\_reports\_a\_refusal\_as\_a\_message](./gui/test_app_api.py#L6189)
+#### [test\_set\_study\_closed\_reports\_a\_refusal\_as\_a\_message](./gui/test_app_api.py#L6193)
 
 ```python
 def test_set_study_closed_reports_a_refusal_as_a_message(
@@ -18985,7 +18987,7 @@ A missing or default group is a message, never an exception.
 
 <a id="gui.test_app_api.test_list_experiments_heals_studies_deleted_by_the_old_behavior"></a>
 
-#### [test\_list\_experiments\_heals\_studies\_deleted\_by\_the\_old\_behavior](./gui/test_app_api.py#L6208)
+#### [test\_list\_experiments\_heals\_studies\_deleted\_by\_the\_old\_behavior](./gui/test_app_api.py#L6212)
 
 ```python
 def test_list_experiments_heals_studies_deleted_by_the_old_behavior(
@@ -18996,7 +18998,7 @@ A manifest left naming a missing Study is repaired when Home lists it.
 
 <a id="gui.test_app_api.test_explore_predictions_count_individuals_and_multiply_by_ploidy"></a>
 
-#### [test\_explore\_predictions\_count\_individuals\_and\_multiply\_by\_ploidy](./gui/test_app_api.py#L6319)
+#### [test\_explore\_predictions\_count\_individuals\_and\_multiply\_by\_ploidy](./gui/test_app_api.py#L6323)
 
 ```python
 def test_explore_predictions_count_individuals_and_multiply_by_ploidy(
@@ -19007,7 +19009,7 @@ def test_explore_predictions_count_individuals_and_multiply_by_ploidy(
 
 <a id="gui.test_app_api.test_explore_ploidy_defaults_to_haploid_so_older_callers_keep_their_meaning"></a>
 
-#### [test\_explore\_ploidy\_defaults\_to\_haploid\_so\_older\_callers\_keep\_their\_meaning](./gui/test_app_api.py#L6331)
+#### [test\_explore\_ploidy\_defaults\_to\_haploid\_so\_older\_callers\_keep\_their\_meaning](./gui/test_app_api.py#L6335)
 
 ```python
 def test_explore_ploidy_defaults_to_haploid_so_older_callers_keep_their_meaning(
@@ -19018,7 +19020,7 @@ No ploidy argument means N is the gene-copy count, as before.
 
 <a id="gui.test_app_api.test_explore_rejects_a_ploidy_outside_one_to_four"></a>
 
-#### [test\_explore\_rejects\_a\_ploidy\_outside\_one\_to\_four](./gui/test_app_api.py#L6343)
+#### [test\_explore\_rejects\_a\_ploidy\_outside\_one\_to\_four](./gui/test_app_api.py#L6347)
 
 ```python
 @pytest.mark.parametrize("bad", ["0", "5", "diploid", ""])
@@ -19029,7 +19031,7 @@ Every Explore method refuses an unusable ploidy with one message.
 
 <a id="gui.test_app_api.test_explore_sweeps_the_n_axis_in_individuals"></a>
 
-#### [test\_explore\_sweeps\_the\_n\_axis\_in\_individuals](./gui/test_app_api.py#L6358)
+#### [test\_explore\_sweeps\_the\_n\_axis\_in\_individuals](./gui/test_app_api.py#L6362)
 
 ```python
 def test_explore_sweeps_the_n_axis_in_individuals() -> None
@@ -19039,7 +19041,7 @@ The axis values are individuals; each is evaluated at value * ploidy.
 
 <a id="gui.test_app_api.test_explore_grid_and_sweep_evaluate_at_gene_copies"></a>
 
-#### [test\_explore\_grid\_and\_sweep\_evaluate\_at\_gene\_copies](./gui/test_app_api.py#L6376)
+#### [test\_explore\_grid\_and\_sweep\_evaluate\_at\_gene\_copies](./gui/test_app_api.py#L6380)
 
 ```python
 def test_explore_grid_and_sweep_evaluate_at_gene_copies() -> None
@@ -19049,7 +19051,7 @@ The held N of a sweep or a grid is individuals times ploidy too.
 
 <a id="gui.test_app_api.test_list_studies_counts_only_the_member_runs_that_exist"></a>
 
-#### [test\_list\_studies\_counts\_only\_the\_member\_runs\_that\_exist](./gui/test_app_api.py#L6391)
+#### [test\_list\_studies\_counts\_only\_the\_member\_runs\_that\_exist](./gui/test_app_api.py#L6395)
 
 ```python
 def test_list_studies_counts_only_the_member_runs_that_exist(
@@ -19060,7 +19062,7 @@ def test_list_studies_counts_only_the_member_runs_that_exist(
 
 <a id="gui.test_app_api.test_create_study_and_experiment_store_documentation_and_list_it"></a>
 
-#### [test\_create\_study\_and\_experiment\_store\_documentation\_and\_list\_it](./gui/test_app_api.py#L6422)
+#### [test\_create\_study\_and\_experiment\_store\_documentation\_and\_list\_it](./gui/test_app_api.py#L6426)
 
 ```python
 def test_create_study_and_experiment_store_documentation_and_list_it(
@@ -19071,7 +19073,7 @@ Documentation given at creation is listed; blank text is stored as unset.
 
 <a id="gui.test_app_api.test_update_study_and_experiment_details_round_trip"></a>
 
-#### [test\_update\_study\_and\_experiment\_details\_round\_trip](./gui/test_app_api.py#L6444)
+#### [test\_update\_study\_and\_experiment\_details\_round\_trip](./gui/test_app_api.py#L6448)
 
 ```python
 def test_update_study_and_experiment_details_round_trip(
@@ -19082,7 +19084,7 @@ The details dialog's Save replaces name, description and documentation.
 
 <a id="gui.test_app_api.test_update_details_reports_a_blank_name_or_unknown_id"></a>
 
-#### [test\_update\_details\_reports\_a\_blank\_name\_or\_unknown\_id](./gui/test_app_api.py#L6472)
+#### [test\_update\_details\_reports\_a\_blank\_name\_or\_unknown\_id](./gui/test_app_api.py#L6476)
 
 ```python
 def test_update_details_reports_a_blank_name_or_unknown_id(
@@ -19093,7 +19095,7 @@ A failed save leaves a message for the dialog, and changes nothing.
 
 <a id="gui.test_app_api.test_update_run_details_writes_the_sidecar_and_home_lists_it"></a>
 
-#### [test\_update\_run\_details\_writes\_the\_sidecar\_and\_home\_lists\_it](./gui/test_app_api.py#L6496)
+#### [test\_update\_run\_details\_writes\_the\_sidecar\_and\_home\_lists\_it](./gui/test_app_api.py#L6500)
 
 ```python
 def test_update_run_details_writes_the_sidecar_and_home_lists_it(
@@ -19104,7 +19106,7 @@ A run's name and description are saved and shown in its Home row.
 
 <a id="gui.test_app_api.test_update_run_details_clears_with_blank_text_and_rejects_a_non_run"></a>
 
-#### [test\_update\_run\_details\_clears\_with\_blank\_text\_and\_rejects\_a\_non\_run](./gui/test_app_api.py#L6523)
+#### [test\_update\_run\_details\_clears\_with\_blank\_text\_and\_rejects\_a\_non\_run](./gui/test_app_api.py#L6527)
 
 ```python
 def test_update_run_details_clears_with_blank_text_and_rejects_a_non_run(
@@ -19115,7 +19117,7 @@ Blank clears a field; a directory with no manifest is not a run.
 
 <a id="gui.test_app_api.test_get_run_context_names_a_runs_study_and_experiment"></a>
 
-#### [test\_get\_run\_context\_names\_a\_runs\_study\_and\_experiment](./gui/test_app_api.py#L6541)
+#### [test\_get\_run\_context\_names\_a\_runs\_study\_and\_experiment](./gui/test_app_api.py#L6545)
 
 ```python
 def test_get_run_context_names_a_runs_study_and_experiment(
@@ -19126,7 +19128,7 @@ A run filed in a chosen Study is shown under it, not under the default.
 
 <a id="gui.test_app_api.test_get_run_context_before_a_run_uses_the_selected_or_default_study"></a>
 
-#### [test\_get\_run\_context\_before\_a\_run\_uses\_the\_selected\_or\_default\_study](./gui/test_app_api.py#L6567)
+#### [test\_get\_run\_context\_before\_a\_run\_uses\_the\_selected\_or\_default\_study](./gui/test_app_api.py#L6571)
 
 ```python
 def test_get_run_context_before_a_run_uses_the_selected_or_default_study(
@@ -19137,7 +19139,7 @@ With no run yet, the title names the chosen Study's Experiment.
 
 <a id="gui.test_app_api.test_attach_finished_run_writes_configures_run_name_and_keeps_the_rest"></a>
 
-#### [test\_attach\_finished\_run\_writes\_configures\_run\_name\_and\_keeps\_the\_rest](./gui/test_app_api.py#L6590)
+#### [test\_attach\_finished\_run\_writes\_configures\_run\_name\_and\_keeps\_the\_rest](./gui/test_app_api.py#L6594)
 
 ```python
 def test_attach_finished_run_writes_configures_run_name_and_keeps_the_rest(
@@ -19148,7 +19150,7 @@ Configure's run name lands in the sidecar; a blank field keeps the old one.
 
 <a id="gui.test_app_api.test_only_the_first_ping_logs_the_page_connected_milestone"></a>
 
-#### [test\_only\_the\_first\_ping\_logs\_the\_page\_connected\_milestone](./gui/test_app_api.py#L6609)
+#### [test\_only\_the\_first\_ping\_logs\_the\_page\_connected\_milestone](./gui/test_app_api.py#L6613)
 
 ```python
 def test_only_the_first_ping_logs_the_page_connected_milestone(
@@ -19159,7 +19161,7 @@ The page reaching the bridge is logged once, as an INFO milestone.
 
 <a id="gui.test_app_api.test_a_configuration_given_at_launch_is_taken_once"></a>
 
-#### [test\_a\_configuration\_given\_at\_launch\_is\_taken\_once](./gui/test_app_api.py#L6628)
+#### [test\_a\_configuration\_given\_at\_launch\_is\_taken\_once](./gui/test_app_api.py#L6632)
 
 ```python
 def test_a_configuration_given_at_launch_is_taken_once(tmp_path: Path) -> None
@@ -19169,7 +19171,7 @@ The page gets the launch configuration's form values exactly once.
 
 <a id="gui.test_app_api.test_a_configuration_that_does_not_load_becomes_a_startup_warning"></a>
 
-#### [test\_a\_configuration\_that\_does\_not\_load\_becomes\_a\_startup\_warning](./gui/test_app_api.py#L6648)
+#### [test\_a\_configuration\_that\_does\_not\_load\_becomes\_a\_startup\_warning](./gui/test_app_api.py#L6652)
 
 ```python
 def test_a_configuration_that_does_not_load_becomes_a_startup_warning(
@@ -22162,10 +22164,11 @@ A `<button>` is natively focusable, but this project's own WKWebView
 host does not include it in the `Tab` order without this explicit
 opt-in (see this module's own docstring) — a future dialog copied
 from an existing one without it would silently reintroduce the gap.
-Exactly four such buttons exist today (`modal-presets`'s own
+Exactly six such buttons exist today (`modal-presets`'s own
 "Cancel", `modal-preset-yaml`'s own "Close", design doc §10's
-examples-library YAML view, `modal-about`'s own "Close", and
-`modal-settings`'s own "Close") —
+examples-library YAML view, `modal-about`'s own "Close",
+`modal-settings`'s own "Close", and the Help menu's
+`modal-diagnostics` and `modal-support-bundle` "Close") —
 asserted precisely, not merely "at least one," so a dialog added
 later without this same opt-in is caught by this test changing
 count, not only by a missing `tabindex`.
@@ -31600,6 +31603,193 @@ A read refused while a writer swaps the file in is "no update yet".
 Windows refuses to open a file in the instant it is being replaced
 (`PermissionError`). The batch poller reads again on its next tick,
 so this must not fail the batch.
+
+<a id="gui.test_support_api"></a>
+
+# [gui.test\_support\_api](./gui/test_support_api.py#L1)
+
+Bridge tests for the Help menu's problem-report tools.
+
+`Api.get_diagnostics`, `plan_support_bundle`, `create_support_bundle`,
+`reveal_support_bundle`, `open_log_folder`, `get_version_info`, and the
+About dialog's `locations`, exercised as plain Python calls. The checks,
+the bundle plan, and every location are replaced or redirected, so each
+test is a pure function of its commit; `test_support_menu.py` drives the
+same methods through a real window.
+
+<a id="gui.test_support_api.test_each_problem_report_item_dispatches_to_its_page_method"></a>
+
+#### [test\_each\_problem\_report\_item\_dispatches\_to\_its\_page\_method](./gui/test_support_api.py#L64)
+
+```python
+@pytest.mark.parametrize(
+    ("title", "call"),
+    [
+        ("Diagnostics…", "fim.menu.diagnostics()"),
+        ("Create support bundle…", "fim.menu.supportBundle()"),
+        ("Open log folder", "fim.menu.openLogFolder()"),
+        ("Copy version info", "fim.menu.copyVersionInfo()"),
+    ],
+)
+def test_each_problem_report_item_dispatches_to_its_page_method(
+        title: str, call: str) -> None
+```
+
+Every new Help item calls exactly one `fim.menu.*` method.
+
+<a id="gui.test_support_api.test_about_names_the_results_log_and_preferences_locations"></a>
+
+#### [test\_about\_names\_the\_results\_log\_and\_preferences\_locations](./gui/test_support_api.py#L73)
+
+```python
+def test_about_names_the_results_log_and_preferences_locations(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A botanist can find every file a problem report needs from About.
+
+<a id="gui.test_support_api.test_diagnostics_returns_and_saves_the_doctor_report"></a>
+
+#### [test\_diagnostics\_returns\_and\_saves\_the\_doctor\_report](./gui/test_support_api.py#L93)
+
+```python
+@pytest.mark.parametrize(("status", "problem"), [("ok", False),
+                                                 ("warning", False),
+                                                 ("problem", True)])
+def test_diagnostics_returns_and_saves_the_doctor_report(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, status: Status,
+        problem: bool) -> None
+```
+
+The dialog gets the same report `fim doctor` prints, and its path.
+
+<a id="gui.test_support_api.test_diagnostics_still_shows_a_report_it_cannot_save"></a>
+
+#### [test\_diagnostics\_still\_shows\_a\_report\_it\_cannot\_save](./gui/test_support_api.py#L111)
+
+```python
+def test_diagnostics_still_shows_a_report_it_cannot_save(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A read-only log folder costs the saved copy, not the report.
+
+<a id="gui.test_support_api.test_save_writes_the_plan_the_dialog_listed"></a>
+
+#### [test\_save\_writes\_the\_plan\_the\_dialog\_listed](./gui/test_support_api.py#L131)
+
+```python
+def test_save_writes_the_plan_the_dialog_listed(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+Planning runs once; Save writes exactly what was shown.
+
+<a id="gui.test_support_api.test_save_without_a_listed_plan_plans_afresh"></a>
+
+#### [test\_save\_without\_a\_listed\_plan\_plans\_afresh](./gui/test_support_api.py#L159)
+
+```python
+def test_save_without_a_listed_plan_plans_afresh(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A second Save after the first does not reuse a stale plan.
+
+<a id="gui.test_support_api.test_save_reports_a_folder_it_cannot_write"></a>
+
+#### [test\_save\_reports\_a\_folder\_it\_cannot\_write](./gui/test_support_api.py#L180)
+
+```python
+def test_save_reports_a_folder_it_cannot_write(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A full or read-only Desktop is a message, not an exception.
+
+<a id="gui.test_support_api.test_show_in_folder_reveals_the_bundle_folder"></a>
+
+#### [test\_show\_in\_folder\_reveals\_the\_bundle\_folder](./gui/test_support_api.py#L196)
+
+```python
+def test_show_in_folder_reveals_the_bundle_folder(tmp_path: Path) -> None
+```
+
+The file browser opens where the zip was saved.
+
+<a id="gui.test_support_api.test_open_log_folder_creates_and_reveals_it"></a>
+
+#### [test\_open\_log\_folder\_creates\_and\_reveals\_it](./gui/test_support_api.py#L207)
+
+```python
+def test_open_log_folder_creates_and_reveals_it(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+The folder opens even before anything was logged to a file.
+
+<a id="gui.test_support_api.test_version_info_is_one_line_with_the_commit_when_known"></a>
+
+#### [test\_version\_info\_is\_one\_line\_with\_the\_commit\_when\_known](./gui/test_support_api.py#L225)
+
+```python
+@pytest.mark.parametrize(
+    ("commit", "expected"),
+    [(None, "fim 9.9.9 (source)"),
+     ("g1234abc", "fim 9.9.9 (source), commit g1234abc")],
+)
+def test_version_info_is_one_line_with_the_commit_when_known(
+        monkeypatch: pytest.MonkeyPatch, commit: str | None,
+        expected: str) -> None
+```
+
+The line names the build, and the commit for a source checkout.
+
+<a id="gui.test_support_menu"></a>
+
+# [gui.test\_support\_menu](./gui/test_support_menu.py#L1)
+
+Headless functional tests for the Help menu's problem-report dialogs.
+
+Real DOM-driven proof that `webui/screens/support.js` fills the
+Diagnostics and Create support bundle dialogs from the bridge, and that
+About shows the file locations. `test_support_api.py` proves the bridge
+methods as plain Python calls; this proves the page calls them. The
+checks and the bundle plan are replaced, so no test simulation runs and
+nothing outside `tmp_path` is written.
+
+<a id="gui.test_support_menu.test_diagnostics_shows_the_report_and_where_it_was_saved"></a>
+
+#### [test\_diagnostics\_shows\_the\_report\_and\_where\_it\_was\_saved](./gui/test_support_menu.py#L28)
+
+```python
+def test_diagnostics_shows_the_report_and_where_it_was_saved(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+Help > Diagnostics… opens the dialog and fills it from the bridge.
+
+<a id="gui.test_support_menu.test_support_bundle_lists_then_saves_then_offers_the_folder"></a>
+
+#### [test\_support\_bundle\_lists\_then\_saves\_then\_offers\_the\_folder](./gui/test_support_menu.py#L64)
+
+```python
+def test_support_bundle_lists_then_saves_then_offers_the_folder(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+The botanist sees the files, presses Save, and is told where it went.
+
+<a id="gui.test_support_menu.test_about_shows_where_results_logs_and_preferences_live"></a>
+
+#### [test\_about\_shows\_where\_results\_logs\_and\_preferences\_live](./gui/test_support_menu.py#L104)
+
+```python
+def test_about_shows_where_results_logs_and_preferences_live(
+        tmp_path: Path) -> None
+```
+
+The About dialog lists the three locations a problem report needs.
 
 <a id="gui.test_sweep_api"></a>
 

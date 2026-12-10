@@ -633,6 +633,20 @@ textarea::placeholder {
     box-shadow: 0 0 0 1px var(--fim-border);
 }
 
+/* The About dialog's file locations: long paths wrap anywhere rather
+ * than widening the dialog. */
+.about-locations dt {
+    color: var(--fim-muted);
+    font-size: 0.8rem;
+}
+
+.about-locations dd {
+    margin: 0 0 0.4rem;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
 .about-header h2 {
     margin: 0;
     font-size: 1.5rem;
@@ -2738,11 +2752,16 @@ fieldset.combinator-choice label {
  * token exists yet; local to this one read-only view, not a stand-in
  * for design principle §11.1's still-unaddressed "monospaced numeral
  * font for every numeric field" -- a separate, broader change). */
-#modal-preset-yaml {
+#modal-preset-yaml,
+#modal-diagnostics,
+#modal-support-bundle {
     max-width: 40rem;
 }
 
-.preset-yaml-text {
+/* The Help menu's read-only reports (`screens/support.js`) share the
+ * examples library's monospace text box. */
+.preset-yaml-text,
+.support-text {
     display: block;
     width: 100%;
     box-sizing: border-box;

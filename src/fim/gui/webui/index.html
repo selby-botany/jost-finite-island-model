@@ -2914,6 +2914,16 @@
         Source code on GitHub
       </a>
     </p>
+    <!-- Where this window keeps its files, for a problem report
+         (`Api.get_about_info`'s `locations`). -->
+    <dl class="about-locations">
+      <dt>Results</dt>
+      <dd id="about-location-results"></dd>
+      <dt>Logs and crash reports</dt>
+      <dd id="about-location-logs"></dd>
+      <dt>Preferences</dt>
+      <dd id="about-location-preferences"></dd>
+    </dl>
     <div class="actions">
       <button
         type="button"
@@ -2922,6 +2932,39 @@
         tabindex="0"
         autofocus
       >Close</button>
+    </div>
+  </dialog>
+
+  <!-- Help > Diagnostics… (`screens/support.js`): the `fim doctor`
+       report, shown read-only with a Copy button. -->
+  <dialog class="config-modal" id="modal-diagnostics">
+    <h2>Diagnostics</h2>
+    <p class="hint" id="diagnostics-status">Checking this computer…</p>
+    <textarea id="diagnostics-text" class="support-text" readonly rows="20"></textarea>
+    <p class="hint" id="diagnostics-copied-note" hidden>Copied to clipboard.</p>
+    <div class="actions">
+      <button type="button" class="modal-close" data-modal-close tabindex="0">Close</button>
+      <button type="button" id="diagnostics-copy-button" tabindex="0" disabled>Copy to clipboard</button>
+    </div>
+  </dialog>
+
+  <!-- Help > Create support bundle… (`screens/support.js`): lists the
+       files first, writes the zip on Save, then offers its folder. -->
+  <dialog class="config-modal" id="modal-support-bundle">
+    <h2>Create support bundle</h2>
+    <p>
+      A support bundle is one zip file to attach to an email about a
+      problem. It holds fim's logs and crash reports, a check of this
+      computer's setup, your settings, and the settings and summaries of
+      your most recent runs. It does not hold trajectories or images, and
+      fim does not send it anywhere.
+    </p>
+    <p class="hint" id="support-bundle-status">Preparing the list of files…</p>
+    <textarea id="support-bundle-files" class="support-text" readonly rows="12"></textarea>
+    <div class="actions">
+      <button type="button" class="modal-close" data-modal-close tabindex="0">Close</button>
+      <button type="button" id="support-bundle-reveal-button" tabindex="0" hidden>Show in folder</button>
+      <button type="button" id="support-bundle-save-button" tabindex="0" disabled>Save</button>
     </div>
   </dialog>
 
@@ -2952,6 +2995,7 @@
 <script src="screens/details.js"></script>
 <script src="screens/run-title.js"></script>
 <script src="screens/config-modals.js"></script>
+<script src="screens/support.js"></script>
 <script src="screens/close-guard.js"></script>
 <script src="screens/migration-matrix.js"></script>
 <script src="screens/loci-grid.js"></script>

@@ -11,6 +11,7 @@
 <li><a href="#closing-the-window">Closing the window</a></li>
 <li><a href="#if-the-window-closes-but-fim-keeps-running">If the window closes but fim keeps running</a></li>
 <li><a href="#settings-were-reset">Settings were reset</a></li>
+<li><a href="#report-a-problem">Report a problem</a></li>
 <li><a href="#the-app-does-not-open-or-stops-unexpectedly">The app does not open, or stops unexpectedly</a></li>
 <li><a href="#logs-and-diagnostics">Logs and diagnostics</a></li>
 <li><a href="#the-app-does-not-open-on-linux">The app does not open on Linux</a></li>
@@ -132,6 +133,38 @@ seconds, or <code>0</code> to disable the forced exit, before launching:</p>
 defaults, and keeps the invalid file as
 <code>preferences.invalid-&lt;timestamp&gt;.json</code>. See
 <a href="#" data-fim-help="gui-settings" data-fim-anchor="where-preferences-are-stored">where preferences are stored</a>.</p>
+<h2 id="report-a-problem">Report a problem</h2>
+<p>When the app is open, the <strong>Help</strong> menu gathers what a problem report
+needs:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Diagnostics…</strong></td>
+<td>Checks this computer's setup and shows the report, with <strong>Copy to clipboard</strong>. The report is also saved beside <code>fim.log</code>. It is the same report as <a href="#" data-fim-help="usage" data-fim-anchor="check-this-computers-setup"><code>fim doctor</code></a></td>
+</tr>
+<tr>
+<td><strong>Create support bundle…</strong></td>
+<td>Lists the files a problem report needs, then <strong>Save</strong> writes them as one <code>fim-support-*.zip</code> file on your Desktop, and <strong>Show in folder</strong> opens its folder. Attach that file to your email. See <a href="#" data-fim-help="usage" data-fim-anchor="gather-files-for-a-problem-report">gather files for a problem report</a></td>
+</tr>
+<tr>
+<td><strong>Open log folder</strong></td>
+<td>Opens the folder holding <code>fim.log</code> and any crash reports</td>
+</tr>
+<tr>
+<td><strong>Copy version info</strong></td>
+<td>Copies one line naming the version, operating system, and processor, for the first line of your message</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Help &gt; About fim</strong> also shows where your results, logs, and
+preferences are kept.</p>
+<p>When the app does not open at all, see the next section.</p>
 <h2 id="the-app-does-not-open-or-stops-unexpectedly">The app does not open, or stops unexpectedly</h2>
 <p>When fim stops on an error, it shows a message naming a crash report,
 a <code>crash-*.txt</code> file in the <code>logs</code> folder (see

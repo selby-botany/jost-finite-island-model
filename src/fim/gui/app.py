@@ -42,7 +42,15 @@ import yaml
 from webview.menu import Menu, MenuAction, MenuSeparator
 
 from fim import __version__ as fim_version
-from fim import crash_reports, group_lifecycle, logging_setup, paths, update
+from fim import (
+    crash_reports,
+    diagnostics,
+    group_lifecycle,
+    logging_setup,
+    paths,
+    support_bundle,
+    update,
+)
 from fim import dev_commit as fim_dev_commit
 from fim.cli import load_config
 from fim.config.defaults import DEFAULT_SWEEP_MAX_ATTEMPTS
@@ -2202,6 +2210,9 @@ class Api:
         # A configuration file given at launch, loaded and waiting for the
         # page (`queue_startup_configuration`/`take_startup_configuration`).
         self._startup_configuration: dict[str, Any] | None = None
+        # Help > Create support bundle…: the plan the dialog showed, so
+        # Save writes exactly what was listed and runs the self-test once.
+        self._support_bundle_plan: support_bundle.BundlePlan | None = None
         # A saved Settings run default that no longer validates (a range
         # tightened since it was saved, or a hand-edited file) is not
         # used, but it is reported here rather than dropped unseen
@@ -8701,6 +8712,10 @@ class Api:
         compares against a GitHub release tag, and a commit suffix
         there would break `update.compare_versions`'s strict
         three-part parsing).
+
+        `locations` names where this window keeps results, `fim.log`
+        and crash reports, and its preferences file, so a botanist can
+        find them for a problem report without a terminal.
         """
         return {
             "version": fim_version,
@@ -8714,7 +8729,119 @@ class Api:
             "organization": "Marie Selby Botanical Gardens",
             "organization_url": "https://selby.org/botany/",
             "copyright_year": "2026",
+            "locations": {
+                "results": str(paths.results_directory()),
+                "logs": str(crash_reports.report_directory()),
+                "preferences": str(self._preferences_path),
+            },
         }
+
+    @_log_bridge_call
+    def create_support_bundle(self) -> dict[str, Any]:
+        """Write the support bundle the dialog listed (Help menu).
+
+        Writes the plan `plan_support_bundle` last returned, so the zip
+        holds exactly what the botanist saw; plans afresh if there is
+        none. Saved to `support_bundle.default_destination()`, the
+        Desktop when there is one.
+
+        Returns:
+            `{"ok": True, "path": str}`, or `{"ok": False, "message":
+            str}` when the zip cannot be written.
+        """
+        bundle = self._support_bundle_plan or support_bundle.plan()
+        try:
+            saved = support_bundle.create(bundle)
+        except OSError as error:
+            logger.warning("could not write the support bundle: %s", error)
+            return {"ok": False, "message": str(error)}
+        self._support_bundle_plan = None
+        return {"ok": True, "path": str(saved)}
+
+    @_log_bridge_call
+    def get_diagnostics(self) -> dict[str, Any]:
+        """Check this computer's setup, as `fim doctor` does (Help menu).
+
+        Runs every `fim.diagnostics` check, including the tiny test
+        simulation, and saves the report beside `fim.log`.
+
+        Returns:
+            `{"report": str, "saved": str | None, "problem": bool}`.
+            `saved` is `None` when the report could not be saved; the
+            report is still shown.
+        """
+        checks = diagnostics.collect()
+        report = diagnostics.format_report(checks)
+        try:
+            saved: str | None = str(
+                diagnostics.write_report(report, diagnostics.default_report_path())
+            )
+        except OSError as error:
+            logger.warning("could not save the diagnostic report: %s", error)
+            saved = None
+        return {
+            "report": report,
+            "saved": saved,
+            "problem": diagnostics.has_problem(checks),
+        }
+
+    @_log_bridge_call
+    def get_version_info(self) -> str:
+        """Return one line naming the build and platform (Help menu).
+
+        `crash_reports.identity_line()`, plus the commit for a source
+        checkout: what a problem report's first line needs.
+
+        Returns:
+            For example `fim 1.2.0 (packaged) on Windows-11-10.0.22631-SP0
+            AMD64, Python 3.12.7`.
+        """
+        line = crash_reports.identity_line()
+        commit = fim_dev_commit()
+        return f"{line}, commit {commit}" if commit else line
+
+    @_log_bridge_call
+    def open_log_folder(self) -> None:
+        """Reveal the folder holding `fim.log` and crash reports (Help menu).
+
+        Created first, so the folder opens even before anything was
+        logged to a file.
+        """
+        folder = crash_reports.report_directory()
+        folder.mkdir(parents=True, exist_ok=True)
+        self._open_folder(folder)
+
+    @_log_bridge_call
+    def plan_support_bundle(self) -> dict[str, Any]:
+        """List what a support bundle would hold, writing nothing (Help menu).
+
+        Runs the diagnostics (with the tiny test simulation) for the
+        bundle's `diagnostics.txt`, and keeps the plan for
+        `create_support_bundle`.
+
+        Returns:
+            `{"files": [{"name": str, "size": int}, ...], "skipped":
+            [str, ...], "destination": str}`.
+        """
+        bundle = support_bundle.plan()
+        self._support_bundle_plan = bundle
+        return {
+            "files": [
+                {"name": entry.archive_name, "size": entry.size}
+                for entry in bundle.entries
+            ],
+            "skipped": list(bundle.skipped),
+            "destination": str(support_bundle.default_destination()),
+        }
+
+    @_log_bridge_call
+    def reveal_support_bundle(self, path: str) -> None:
+        """Reveal the folder holding a saved support bundle.
+
+        Args:
+            path: The zip `create_support_bundle` returned.
+        """
+        self._open_folder(Path(path).parent)
 
 
 def _check_reproducibility(
@@ -11087,6 +11214,11 @@ def _build_menu(
                 "Documentation on GitHub",
                 dispatch(f"fim.menu.openExternal({json.dumps(_DOCUMENTATION_URL)})"),
             ),
+            MenuSeparator(),
+            MenuAction("Diagnostics…", dispatch("fim.menu.diagnostics()")),
+            MenuAction("Create support bundle…", dispatch("fim.menu.supportBundle()")),
+            MenuAction("Open log folder", dispatch("fim.menu.openLogFolder()")),
+            MenuAction("Copy version info", dispatch("fim.menu.copyVersionInfo()")),
             MenuSeparator(),
             MenuAction("Check for updates", dispatch("fim.menu.checkForUpdates()")),
             MenuAction("About fim", dispatch("fim.menu.about()")),

@@ -29,6 +29,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and files over 2 MiB are left out, and the home folder's path is
   shown as `~`. `--list` shows the contents without writing anything.
   See [gather files for a problem report](doc/usage.md#gather-files-for-a-problem-report).
+- **Problem-report tools in the Help menu.** **Diagnostics…** shows the
+  `fim doctor` report with a copy button. **Create support bundle…**
+  lists the files, saves the zip, and opens its folder. **Open log
+  folder** opens the folder holding `fim.log` and crash reports. **Copy
+  version info** copies one line naming the version and platform.
+  **About fim** now shows where results, logs, and preferences are kept.
+  See [report a problem](doc/gui/troubleshooting.md#report-a-problem).
 - **Open a configuration file by dropping it onto fim.** A single
   `.yaml` file argument (`fim lou-config.yaml`, `fim-gui lou-config.yaml`,
   a file dropped onto the Windows executable, or **Open with**) now opens

@@ -97,7 +97,10 @@ not stop work in another tab.
 - **Run:** **Run simulation** and **Cancel run**.
 - **Help:** **Desktop help** (this guide), **Configuration reference**,
   **Statistics reference**, **Command-line reference**, **Documentation
-  on GitHub**, **Check for updates**, and **About fim**.
+  on GitHub**, **Diagnostics…**, **Create support bundle…**, **Open log
+  folder**, **Copy version info**, **Check for updates**, and **About
+  fim**. The four problem-report items are described in
+  [report a problem](troubleshooting.md#report-a-problem).
 
 **Quit fim** and closing the window use the same
 [close-window guard](troubleshooting.md#closing-the-window).

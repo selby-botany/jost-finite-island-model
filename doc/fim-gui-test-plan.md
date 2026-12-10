@@ -84,7 +84,10 @@ default `pytest` run.
 | `test_runner.py` | 9 | no | `fim.gui.runner` — `ProgressThrottle`'s clock-driven predicate, and a real background thread running a real `fim.engine.simulate_params` call. |
 | `test_running_screen.py` | 6 | yes | The running screen: starting a real background run and the page reacting to its progress/done/cancelled messages, including the live-updating trajectory panel. |
 | `test_shutdown_deadman.py` | 14 | no | The GUI's own shutdown deadman timer (`fim.gui.app`) — window-free; armed only after `webview.start()` has already returned. |
+| `test_startup_configuration.py` | 1 | yes | A configuration file given at launch opens in Configure, holding the file's values. |
 | `test_store.py` | 21 | no | `GuiProgressStore`/`LiveProgressStore`/`RunCancelledError` against an in-memory trajectory fake or plain files, no thread and no real subprocess. |
+| `test_support_api.py` | 16 | no | The Help menu's problem-report bridge methods as plain Python: diagnostics, support bundle plan and save, log folder, version line, About locations. |
+| `test_support_menu.py` | 3 | yes | The Diagnostics and Create support bundle dialogs, and About's file locations, driven through a real window. |
 | `test_trajectory_history.py` | 5 | no | `fim.gui.trajectory_history.sampled_statistic_history` — plain data (generations and statistic values), no display. |
 | `test_webui_global_scope.py` | 1 | no | Static-analysis guard: every classic (non-module) JS file's top-level declarations are collision-free across the whole shared global scope — source-file check, no display. |
 | `test_welcome_screen.py` | 5 | yes | The first-launch welcome panel: shows once, dismisses via either action (or Escape/backdrop-click), and never reappears. |

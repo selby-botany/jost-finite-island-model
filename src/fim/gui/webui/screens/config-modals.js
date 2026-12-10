@@ -574,6 +574,11 @@ window.fim.showAboutModal = async function showAboutModal() {
     organizationLink.dataset.fimAboutExternal = info.organization_url;
     document.getElementById("about-repository-link").dataset.fimAboutExternal =
         info.repository;
+    document.getElementById("about-location-results").textContent =
+        info.locations.results;
+    document.getElementById("about-location-logs").textContent = info.locations.logs;
+    document.getElementById("about-location-preferences").textContent =
+        info.locations.preferences;
     window.fim.wireModal("modal-about");
     document.getElementById("modal-about").showModal();
 };

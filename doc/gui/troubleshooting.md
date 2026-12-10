@@ -12,6 +12,7 @@
 - [Closing the window](#closing-the-window)
 - [If the window closes but fim keeps running](#if-the-window-closes-but-fim-keeps-running)
 - [Settings were reset](#settings-were-reset)
+- [Report a problem](#report-a-problem)
 - [The app does not open, or stops unexpectedly](#the-app-does-not-open-or-stops-unexpectedly)
 - [Logs and diagnostics](#logs-and-diagnostics)
 - [The app does not open on Linux](#the-app-does-not-open-on-linux)
@@ -137,6 +138,23 @@ If `preferences.json` is invalid, the app shows a banner, uses built-in
 defaults, and keeps the invalid file as
 `preferences.invalid-<timestamp>.json`. See
 [where preferences are stored](settings.md#where-preferences-are-stored).
+
+## Report a problem
+
+When the app is open, the **Help** menu gathers what a problem report
+needs:
+
+| Item | What it does |
+|---|---|
+| **Diagnostics…** | Checks this computer's setup and shows the report, with **Copy to clipboard**. The report is also saved beside `fim.log`. It is the same report as [`fim doctor`](../usage.md#check-this-computers-setup) |
+| **Create support bundle…** | Lists the files a problem report needs, then **Save** writes them as one `fim-support-*.zip` file on your Desktop, and **Show in folder** opens its folder. Attach that file to your email. See [gather files for a problem report](../usage.md#gather-files-for-a-problem-report) |
+| **Open log folder** | Opens the folder holding `fim.log` and any crash reports |
+| **Copy version info** | Copies one line naming the version, operating system, and processor, for the first line of your message |
+
+**Help > About fim** also shows where your results, logs, and
+preferences are kept.
+
+When the app does not open at all, see the next section.
 
 ## The app does not open, or stops unexpectedly
 

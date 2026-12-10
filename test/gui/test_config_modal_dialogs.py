@@ -38,10 +38,11 @@ def test_every_modal_close_button_has_an_explicit_tabindex() -> None:
     host does not include it in the `Tab` order without this explicit
     opt-in (see this module's own docstring) — a future dialog copied
     from an existing one without it would silently reintroduce the gap.
-    Exactly four such buttons exist today (`modal-presets`'s own
+    Exactly six such buttons exist today (`modal-presets`'s own
     "Cancel", `modal-preset-yaml`'s own "Close", design doc §10's
-    examples-library YAML view, `modal-about`'s own "Close", and
-    `modal-settings`'s own "Close") —
+    examples-library YAML view, `modal-about`'s own "Close",
+    `modal-settings`'s own "Close", and the Help menu's
+    `modal-diagnostics` and `modal-support-bundle` "Close") —
     asserted precisely, not merely "at least one," so a dialog added
     later without this same opt-in is caught by this test changing
     count, not only by a missing `tabindex`.
@@ -49,8 +50,8 @@ def test_every_modal_close_button_has_an_explicit_tabindex() -> None:
     markup = _INDEX_HTML.read_text(encoding="utf-8")
     buttons = _MODAL_CLOSE_BUTTON.findall(markup)
 
-    assert len(buttons) == 4, (
-        f"expected exactly 4 [data-modal-close] buttons, found {len(buttons)}"
+    assert len(buttons) == 6, (
+        f"expected exactly 6 [data-modal-close] buttons, found {len(buttons)}"
     )
     for button in buttons:
         assert 'tabindex="0"' in button, f'missing tabindex="0": {button}'

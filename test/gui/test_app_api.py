@@ -5717,6 +5717,10 @@ def test_build_menu_has_exactly_file_run_and_help() -> None:
         "Statistics reference",
         "Command-line reference",
         "Documentation on GitHub",
+        "Diagnostics…",
+        "Create support bundle…",
+        "Open log folder",
+        "Copy version info",
         "Check for updates",
         "About fim",
     ]
