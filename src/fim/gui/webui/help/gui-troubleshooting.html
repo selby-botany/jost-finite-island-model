@@ -158,10 +158,15 @@ appeared.</p>
 it, saving everything it prints to a file. Use the file name you
 downloaded:</p>
 <pre><code class="language-text">fim-windows-x64.exe --version
+fim-windows-x64.exe doctor
 set FIM_LOG_LEVEL=debug
 fim-windows-x64.exe &gt; fim-startup.txt 2&gt;&amp;1
 </code></pre>
-<p>Send <code>fim-startup.txt</code>, <code>fim.log</code>, and what <code>--version</code> printed. On
+<p><code>doctor</code> checks the computer's setup, including the WebView2 runtime
+the desktop app needs, and saves its report beside <code>fim.log</code>
+(<a href="#" data-fim-help="usage" data-fim-anchor="check-this-computers-setup">check this computer's setup</a>).
+Send <code>fim-startup.txt</code>, the <code>doctor-*.txt</code> report, <code>fim.log</code>, and what
+<code>--version</code> printed. On
 Windows, also check <strong>Windows Security &gt; Virus &amp; threat protection &gt;
 Protection history</strong> for anything that mentions fim.</p>
 </li>

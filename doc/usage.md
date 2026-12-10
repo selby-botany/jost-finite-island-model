@@ -22,6 +22,7 @@ $\text{U}$ tags.
 - [Sweep a parameter](#sweep-a-parameter)
 - [Re-analyze a trajectory](#re-analyze-a-trajectory)
 - [Check for updates](#check-for-updates)
+- [Check this computer's setup](#check-this-computers-setup)
 - [Desktop GUI (`fim-gui`)](#desktop-gui-fim-gui)
 - [Global flags](#global-flags)
 - [Output schemas](#output-schemas)
@@ -1359,6 +1360,25 @@ This explicit command queries the latest GitHub Release and prints its download
 page when a newer version exists. It does not download or modify anything.
 This is the application's only network path; `run`, `stats`, and `init` are
 offline.
+
+## Check this computer's setup
+
+```console
+fim doctor [--output FILE] [--no-self-test]
+```
+
+`fim doctor` checks what fim needs on this computer and prints a report:
+the version and platform, memory and text encodings, processor
+emulation, whether every location fim writes is writable and has free
+space, whether the results are inside a OneDrive folder, the native web
+view the desktop app needs (WebView2 and .NET Framework on Windows,
+WebKitGTK on Linux), a tiny test simulation (about a second; skip it
+with `--no-self-test`), and any earlier crash reports. Each line is
+`[ok]`, `[warning]`, or `[problem]`.
+
+The report is also saved as `doctor-<time>.txt` beside `fim.log`, or to
+`--output FILE`. The command exits with status 1 when any check finds a
+problem, and 0 otherwise. It does not use the network.
 
 ## Desktop GUI (`fim-gui`)
 

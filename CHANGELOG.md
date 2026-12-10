@@ -15,6 +15,13 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   such as a double-clicked Windows launch. On macOS and Linux, native
   faults are also recorded, in `native-faults.log`. See
   [crash reports](doc/fim-logging-design.md#61-crash-reports-and-native-faults).
+- **`fim doctor`.** Checks this computer's setup and saves a report
+  beside `fim.log`: version and platform, processor emulation, whether
+  every location fim writes is writable and has free space, OneDrive,
+  the native web view (WebView2 and .NET Framework on Windows,
+  WebKitGTK on Linux), a tiny test simulation, and earlier crash
+  reports. Exits with status 1 when it finds a problem. See
+  [check this computer's setup](doc/usage.md#check-this-computers-setup).
 - **Open a configuration file by dropping it onto fim.** A single
   `.yaml` file argument (`fim lou-config.yaml`, `fim-gui lou-config.yaml`,
   a file dropped onto the Windows executable, or **Open with**) now opens

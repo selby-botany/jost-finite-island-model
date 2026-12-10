@@ -213,6 +213,13 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
   * [report\_fatal\_error](#fim.crash_reports.report_fatal_error)
   * [show\_failure\_dialog](#fim.crash_reports.show_failure_dialog)
   * [write\_crash\_report](#fim.crash_reports.write_crash_report)
+* [fim.diagnostics](#fim.diagnostics)
+  * [Check](#fim.diagnostics.Check)
+  * [collect](#fim.diagnostics.collect)
+  * [default\_report\_path](#fim.diagnostics.default_report_path)
+  * [format\_report](#fim.diagnostics.format_report)
+  * [has\_problem](#fim.diagnostics.has_problem)
+  * [write\_report](#fim.diagnostics.write_report)
 * [fim.engine](#fim.engine)
 * [fim.engine.api](#fim.engine.api)
   * [simulate\_params](#fim.engine.api.simulate_params)
@@ -5825,6 +5832,144 @@ Never raises.
 **Returns**:
 
   The report's path, or `None` if no directory accepted it.
+
+<a id="fim.diagnostics"></a>
+
+# [fim.diagnostics](./diagnostics.py#L1)
+
+Check this computer's setup for `fim doctor` and the support bundle.
+
+Each check returns a status (`ok`, `warning`, or `problem`), a one-line
+message, and optional detail lines, so a report reads as a short
+checklist first and a reference second. Every check is local: nothing
+here uses the network, and the report goes nowhere unless the botanist
+sends it.
+
+A check that itself fails becomes a `warning` naming the failure, never
+an exception: a diagnostic tool that crashes on the machine it is meant
+to diagnose is of no use. GUI modules are imported lazily, inside the
+checks that need them, so `fim doctor` works where the GUI cannot start.
+
+Support analysis: `20261209-claude-opus-5-5-fim-support-analysis.md`
+(`selby/restricted`), P1 item 1.
+
+<a id="fim.diagnostics.Check"></a>
+
+## [Check Objects](./diagnostics.py#L70)
+
+```python
+@dataclass(frozen=True, slots=True)
+class Check()
+```
+
+One diagnostic check's outcome.
+
+**Arguments**:
+
+- `name` - Short label, for example `storage`.
+- `status` - `ok`, `warning`, or `problem`.
+- `message` - One line saying what was found.
+- `details` - Further lines, shown indented under the message.
+
+<a id="fim.diagnostics.collect"></a>
+
+#### [collect](./diagnostics.py#L86)
+
+```python
+def collect(*, self_test: bool = True) -> list[Check]
+```
+
+Run every check, in report order.
+
+**Arguments**:
+
+- `self_test` - Also run a tiny simulation (about a second) to prove
+  the engine works on this computer.
+
+
+**Returns**:
+
+  One `Check` per area, never raising.
+
+<a id="fim.diagnostics.default_report_path"></a>
+
+#### [default\_report\_path](./diagnostics.py#L109)
+
+```python
+def default_report_path() -> Path
+```
+
+Return where `fim doctor` saves its report by default.
+
+**Arguments**:
+
+  None
+
+
+**Returns**:
+
+  `doctor-YYYYMMDD-HHMMSS.txt` in the log directory, beside
+  `fim.log` and any crash reports.
+
+<a id="fim.diagnostics.format_report"></a>
+
+#### [format\_report](./diagnostics.py#L123)
+
+```python
+def format_report(checks: Sequence[Check]) -> str
+```
+
+Render checks as the plain-text report `fim doctor` prints.
+
+**Arguments**:
+
+- `checks` - `collect`'s result.
+
+
+**Returns**:
+
+  The report, newline-terminated: a header, one block per check
+  (`[status] name: message`, then indented details), and a
+  one-line count of each status.
+
+<a id="fim.diagnostics.has_problem"></a>
+
+#### [has\_problem](./diagnostics.py#L152)
+
+```python
+def has_problem(checks: Sequence[Check]) -> bool
+```
+
+Say whether any check found a problem.
+
+**Arguments**:
+
+- `checks` - `collect`'s result.
+
+
+**Returns**:
+
+  True when at least one check's status is `problem`.
+
+<a id="fim.diagnostics.write_report"></a>
+
+#### [write\_report](./diagnostics.py#L164)
+
+```python
+def write_report(text: str, path: Path) -> Path
+```
+
+Save a report, creating its directory if needed.
+
+**Arguments**:
+
+- `text` - `format_report`'s result.
+- `path` - Where to write it.
+
+
+**Returns**:
+
+  `path`.
 
 <a id="fim.engine"></a>
 

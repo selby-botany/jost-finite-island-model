@@ -19,6 +19,7 @@ and commands use backticks. Display equations have unique local
 <li><a href="#sweep-a-parameter">Sweep a parameter</a></li>
 <li><a href="#re-analyze-a-trajectory">Re-analyze a trajectory</a></li>
 <li><a href="#check-for-updates">Check for updates</a></li>
+<li><a href="#check-this-computers-setup">Check this computer's setup</a></li>
 <li><a href="#desktop-gui-fim-gui">Desktop GUI (<code>fim-gui</code>)</a></li>
 <li><a href="#global-flags">Global flags</a></li>
 <li><a href="#output-schemas">Output schemas</a></li>
@@ -1174,6 +1175,20 @@ Hill-number family and <a href="#" data-fim-help="statistics" data-fim-anchor=""
 page when a newer version exists. It does not download or modify anything.
 This is the application's only network path; <code>run</code>, <code>stats</code>, and <code>init</code> are
 offline.</p>
+<h2 id="check-this-computers-setup">Check this computer's setup</h2>
+<pre><code class="language-console">fim doctor [--output FILE] [--no-self-test]
+</code></pre>
+<p><code>fim doctor</code> checks what fim needs on this computer and prints a report:
+the version and platform, memory and text encodings, processor
+emulation, whether every location fim writes is writable and has free
+space, whether the results are inside a OneDrive folder, the native web
+view the desktop app needs (WebView2 and .NET Framework on Windows,
+WebKitGTK on Linux), a tiny test simulation (about a second; skip it
+with <code>--no-self-test</code>), and any earlier crash reports. Each line is
+<code>[ok]</code>, <code>[warning]</code>, or <code>[problem]</code>.</p>
+<p>The report is also saved as <code>doctor-&lt;time&gt;.txt</code> beside <code>fim.log</code>, or to
+<code>--output FILE</code>. The command exits with status 1 when any check finds a
+problem, and 0 otherwise. It does not use the network.</p>
 <h2 id="desktop-gui-fim-gui">Desktop GUI (<code>fim-gui</code>)</h2>
 <pre><code class="language-console">fim-gui
 </code></pre>

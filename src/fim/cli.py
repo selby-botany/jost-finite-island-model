@@ -20,7 +20,7 @@ from typing import Any
 
 import yaml
 
-from fim import __version__, logging_setup, paths, reanalyze, update
+from fim import __version__, diagnostics, logging_setup, paths, reanalyze, update
 from fim.cli_objects import add_object_subcommands, command_object
 from fim.cli_sweep import add_sweep_subcommands, command_sweep
 from fim.config.convergence import BATCH_WIDTH
@@ -255,9 +255,36 @@ def _dispatch_command(
         "stats": lambda: _command_stats(arguments),
         "export": lambda: _command_export(arguments),
         "update": lambda: _command_update(arguments, parser),
+        "doctor": lambda: _command_doctor(arguments),
     }
     handler = handlers.get(arguments.command)
     return handler() if handler is not None else None
+
+
+def _command_doctor(arguments: argparse.Namespace) -> int:
+    """Print and save a diagnostic report on this computer's setup.
+
+    `fim doctor` — `fim.diagnostics`: the build, the system, every
+    location fim writes, the native web view, and a tiny test
+    simulation. The report is saved beside `fim.log` unless `--output`
+    names a file.
+
+    Returns:
+        1 when any check found a problem, so a script can act on it;
+        otherwise 0.
+    """
+    checks = diagnostics.collect(self_test=not arguments.no_self_test)
+    text = diagnostics.format_report(checks)
+    print(text, end="")
+    target = (
+        Path(arguments.output)
+        if arguments.output is not None
+        else diagnostics.default_report_path()
+    )
+    saved = diagnostics.write_report(text, target)
+    logger.info("wrote diagnostic report: %s", saved)
+    print(f"Saved this report to {saved}")
+    return 1 if diagnostics.has_problem(checks) else 0
 
 
 def _command_init(arguments: argparse.Namespace) -> int:
@@ -1366,6 +1393,21 @@ def _parser() -> argparse.ArgumentParser:
         "--check",
         action="store_true",
         help="query the latest GitHub release without downloading",
+    )
+
+    doctor_parser = subcommands.add_parser(
+        "doctor",
+        help="check this computer's setup and save a diagnostic report",
+    )
+    doctor_parser.add_argument(
+        "--output",
+        metavar="FILE",
+        help="where to save the report (default: logs/doctor-<time>.txt)",
+    )
+    doctor_parser.add_argument(
+        "--no-self-test",
+        action="store_true",
+        help="skip the tiny test simulation",
     )
     return parser
 

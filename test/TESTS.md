@@ -15,6 +15,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_constants`](#test.test_constants)
   - [`test_convergence_docs`](#test.test_convergence_docs)
   - [`test_crash_reports`](#test.test_crash_reports)
+  - [`test_diagnostics`](#test.test_diagnostics)
   - [`test_doc_examples`](#test.test_doc_examples)
   - [`test_doc_snippets`](#test.test_doc_snippets)
   - [`test_example_artifacts`](#test.test_example_artifacts)
@@ -58,6 +59,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
 - [`test/cli/`](#group-cli)
   - [`conftest`](#cli.conftest)
   - [`test_cli`](#cli.test_cli)
+  - [`test_cli_doctor`](#cli.test_cli_doctor)
   - [`test_cli_labels`](#cli.test_cli_labels)
   - [`test_cli_objects`](#cli.test_cli_objects)
   - [`test_cli_sweep`](#cli.test_cli_sweep)
@@ -1377,6 +1379,218 @@ def test_a_dialog_that_fails_never_raises(monkeypatch: pytest.MonkeyPatch,
 ```
 
 The report is already on disk; a broken dialog must not crash again.
+
+<a id="test.test_diagnostics"></a>
+
+# [test.test\_diagnostics](./test_diagnostics.py#L1)
+
+Unit tests for `fim.diagnostics`: the checks behind `fim doctor`.
+
+Every location the checks read is redirected into `tmp_path`, and every
+platform-specific source (the Windows registry, `gi`, `IsWow64Process2`,
+`sysctl`) is replaced by a stand-in, so each test is a pure function of
+its commit on any platform.
+
+<a id="test.test_diagnostics.locations"></a>
+
+#### [locations](./test_diagnostics.py#L25)
+
+```python
+@pytest.fixture
+def locations(tmp_path: Path,
+              monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]
+```
+
+Point every location the checks inspect into `tmp_path`.
+
+**Yields**:
+
+  `tmp_path`, holding `results/`, `logs/`, `preferences/`, `temp/`.
+
+<a id="test.test_diagnostics.test_the_report_is_a_checklist_with_details_and_a_summary"></a>
+
+#### [test\_the\_report\_is\_a\_checklist\_with\_details\_and\_a\_summary](./test_diagnostics.py#L53)
+
+```python
+def test_the_report_is_a_checklist_with_details_and_a_summary() -> None
+```
+
+Each check is one status line, details indented, then the counts.
+
+<a id="test.test_diagnostics.test_a_check_that_fails_becomes_a_warning_not_a_crash"></a>
+
+#### [test\_a\_check\_that\_fails\_becomes\_a\_warning\_not\_a\_crash](./test_diagnostics.py#L73)
+
+```python
+def test_a_check_that_fails_becomes_a_warning_not_a_crash(
+        locations: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A diagnostic tool must survive the machine it diagnoses.
+
+<a id="test.test_diagnostics.test_writable_locations_pass_the_storage_check"></a>
+
+#### [test\_writable\_locations\_pass\_the\_storage\_check](./test_diagnostics.py#L100)
+
+```python
+def test_writable_locations_pass_the_storage_check(locations: Path) -> None
+```
+
+Every location exists and accepts a probe file.
+
+<a id="test.test_diagnostics.test_a_location_that_cannot_be_written_is_a_problem"></a>
+
+#### [test\_a\_location\_that\_cannot\_be\_written\_is\_a\_problem](./test_diagnostics.py#L115)
+
+```python
+def test_a_location_that_cannot_be_written_is_a_problem(
+        locations: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A file where the results directory should be cannot hold results.
+
+<a id="test.test_diagnostics.test_a_missing_location_is_judged_by_its_parent"></a>
+
+#### [test\_a\_missing\_location\_is\_judged\_by\_its\_parent](./test_diagnostics.py#L129)
+
+```python
+def test_a_missing_location_is_judged_by_its_parent(
+        locations: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+fim creates a missing directory on first use, so its parent decides.
+
+<a id="test.test_diagnostics.test_low_free_space_is_a_warning"></a>
+
+#### [test\_low\_free\_space\_is\_a\_warning](./test_diagnostics.py#L143)
+
+```python
+def test_low_free_space_is_a_warning(locations: Path,
+                                     monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+Under 1 GiB free is worth mentioning before a batch fills the disk.
+
+<a id="test.test_diagnostics.test_results_inside_onedrive_are_a_warning"></a>
+
+#### [test\_results\_inside\_onedrive\_are\_a\_warning](./test_diagnostics.py#L155)
+
+```python
+def test_results_inside_onedrive_are_a_warning(
+        locations: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+Syncing can lock files while fim writes them.
+
+<a id="test.test_diagnostics.test_results_outside_onedrive_or_no_onedrive_pass"></a>
+
+#### [test\_results\_outside\_onedrive\_or\_no\_onedrive\_pass](./test_diagnostics.py#L167)
+
+```python
+def test_results_outside_onedrive_or_no_onedrive_pass(
+        locations: Path, monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+OneDrive elsewhere, or none at all, is fine.
+
+<a id="test.test_diagnostics.test_the_windows_web_view_check_reads_the_registry"></a>
+
+#### [test\_the\_windows\_web\_view\_check\_reads\_the\_registry](./test_diagnostics.py#L193)
+
+```python
+@pytest.mark.parametrize(
+    ("registry", "status", "fragment"),
+    [
+        (
+            {
+                "pv": "131.0.2903.70",
+                "Release": "533320"
+            },
+            "ok",
+            "WebView2 and .NET Framework are installed",
+        ),
+        ({
+            "Release": "533320"
+        }, "problem", "WebView2 Runtime is not installed"),
+        ({
+            "pv": "0.0.0.0",
+            "Release": "533320"
+        }, "problem", "WebView2 Runtime"),
+        ({
+            "pv": "131.0.2903.70",
+            "Release": "394802"
+        }, "problem", ".NET Framework"),
+    ],
+)
+def test_the_windows_web_view_check_reads_the_registry(
+        monkeypatch: pytest.MonkeyPatch, registry: dict[str, str], status: str,
+        fragment: str) -> None
+```
+
+WebView2 and .NET Framework 4.7.2+ are what pywebview needs on Windows.
+
+<a id="test.test_diagnostics.test_the_linux_web_view_check_needs_webkitgtk"></a>
+
+#### [test\_the\_linux\_web\_view\_check\_needs\_webkitgtk](./test_diagnostics.py#L213)
+
+```python
+def test_the_linux_web_view_check_needs_webkitgtk(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+A missing WebKit2 4.1 typelib means the desktop app cannot open.
+
+<a id="test.test_diagnostics.test_an_emulated_build_is_a_warning"></a>
+
+#### [test\_an\_emulated\_build\_is\_a\_warning](./test_diagnostics.py#L234)
+
+```python
+def test_an_emulated_build_is_a_warning(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+An x64 build on an ARM64 computer works, but the ARM64 build is faster.
+
+<a id="test.test_diagnostics.test_the_engine_self_test_runs_a_real_tiny_simulation"></a>
+
+#### [test\_the\_engine\_self\_test\_runs\_a\_real\_tiny\_simulation](./test_diagnostics.py#L247)
+
+```python
+def test_the_engine_self_test_runs_a_real_tiny_simulation() -> None
+```
+
+The packaging smoke configuration completes in process.
+
+<a id="test.test_diagnostics.test_a_failing_self_test_is_a_problem"></a>
+
+#### [test\_a\_failing\_self\_test\_is\_a\_problem](./test_diagnostics.py#L255)
+
+```python
+def test_a_failing_self_test_is_a_problem(
+        monkeypatch: pytest.MonkeyPatch) -> None
+```
+
+An engine that cannot run a tiny simulation cannot run a real one.
+
+<a id="test.test_diagnostics.test_earlier_crash_reports_are_a_warning"></a>
+
+#### [test\_earlier\_crash\_reports\_are\_a\_warning](./test_diagnostics.py#L270)
+
+```python
+def test_earlier_crash_reports_are_a_warning(locations: Path) -> None
+```
+
+A report already on disk is evidence worth sending.
+
+<a id="test.test_diagnostics.test_the_default_report_goes_beside_fim_log"></a>
+
+#### [test\_the\_default\_report\_goes\_beside\_fim\_log](./test_diagnostics.py#L283)
+
+```python
+def test_the_default_report_goes_beside_fim_log(locations: Path) -> None
+```
+
+`fim doctor` saves into the log directory a botanist will be asked for.
 
 <a id="test.test_doc_examples"></a>
 
@@ -7536,6 +7750,33 @@ def test_the_log_expert_settings_reach_the_trajectory_log_header(
 ```
 
 `log_key_every` is written into the log's header, where a reader sees it.
+
+<a id="cli.test_cli_doctor"></a>
+
+# [cli.test\_cli\_doctor](./cli/test_cli_doctor.py#L1)
+
+Tests for `fim doctor`: print, save, and signal problems by exit status.
+
+<a id="cli.test_cli_doctor.test_doctor_prints_saves_and_exits_one_only_on_a_problem"></a>
+
+#### [test\_doctor\_prints\_saves\_and\_exits\_one\_only\_on\_a\_problem](./cli/test_cli_doctor.py#L21)
+
+```python
+@pytest.mark.parametrize(
+    ("checks", "expected_status"),
+    [
+        ([Check("storage", "ok", "every location is writable")], 0),
+        ([Check("OneDrive", "warning", "results are inside OneDrive")], 0),
+        ([Check("web view", "problem", "WebKitGTK 4.1 was not found")], 1),
+    ],
+)
+def test_doctor_prints_saves_and_exits_one_only_on_a_problem(
+        monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+        capsys: pytest.CaptureFixture[str], checks: list[Check],
+        expected_status: int) -> None
+```
+
+A warning is advice; only a problem makes the command fail.
 
 <a id="cli.test_cli_labels"></a>
 
