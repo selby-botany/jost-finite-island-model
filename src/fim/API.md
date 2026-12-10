@@ -485,6 +485,8 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
     * [get\_engine\_backend\_availability](#fim.gui.app.Api.get_engine_backend_availability)
     * [get\_significant\_digits](#fim.gui.app.Api.get_significant_digits)
     * [set\_significant\_digits](#fim.gui.app.Api.set_significant_digits)
+    * [get\_diagnostic\_logging](#fim.gui.app.Api.get_diagnostic_logging)
+    * [set\_diagnostic\_logging](#fim.gui.app.Api.set_diagnostic_logging)
     * [get\_dark\_mode\_override](#fim.gui.app.Api.get_dark_mode_override)
     * [set\_dark\_mode\_override](#fim.gui.app.Api.set_dark_mode_override)
     * [get\_default\_run\_settings](#fim.gui.app.Api.get_default_run_settings)
@@ -698,6 +700,7 @@ Return to the [source-tree orientation](../README.md) or the [developer guide](.
     * [without\_named\_preset](#fim.gui.preferences.GuiPreferences.without_named_preset)
     * [with\_significant\_digits](#fim.gui.preferences.GuiPreferences.with_significant_digits)
     * [with\_dark\_mode\_override](#fim.gui.preferences.GuiPreferences.with_dark_mode_override)
+    * [with\_log\_level](#fim.gui.preferences.GuiPreferences.with_log_level)
     * [with\_welcome\_dismissed](#fim.gui.preferences.GuiPreferences.with_welcome_dismissed)
     * [with\_startup\_behavior](#fim.gui.preferences.GuiPreferences.with_startup_behavior)
     * [with\_default\_run\_settings](#fim.gui.preferences.GuiPreferences.with_default_run_settings)
@@ -10344,7 +10347,7 @@ modules used by the command-line interface.
 
 <a id="fim.gui.app.format_statistic"></a>
 
-#### [format\_statistic](./gui/app.py#L502)
+#### [format\_statistic](./gui/app.py#L511)
 
 ```python
 def format_statistic(value: float | None,
@@ -10368,7 +10371,7 @@ six regardless of that configurable value's own default.
 
 <a id="fim.gui.app.INFINITE_DISTANCE_TEXT"></a>
 
-#### [INFINITE\_DISTANCE\_TEXT](./gui/app.py#L523)
+#### [INFINITE\_DISTANCE\_TEXT](./gui/app.py#L532)
 
 How an infinite Nei distance (no allele shared) reaches the page.
 
@@ -10378,7 +10381,7 @@ spells "undefined".
 
 <a id="fim.gui.app.format_report_statistic"></a>
 
-#### [format\_report\_statistic](./gui/app.py#L531)
+#### [format\_report\_statistic](./gui/app.py#L540)
 
 ```python
 def format_report_statistic(values: Mapping[str, object], name: str,
@@ -10405,7 +10408,7 @@ is present but `None` is infinite and shows as `INFINITE_DISTANCE_TEXT`.
 
 <a id="fim.gui.app.FULL_PRECISION_DIGITS"></a>
 
-#### [FULL\_PRECISION\_DIGITS](./gui/app.py#L934)
+#### [FULL\_PRECISION\_DIGITS](./gui/app.py#L943)
 
 Significant digits that round-trip any float exactly through text.
 
@@ -10416,7 +10419,7 @@ would shift that difference by up to half a display digit.
 
 <a id="fim.gui.app.Api"></a>
 
-## [Api Objects](./gui/app.py#L2070)
+## [Api Objects](./gui/app.py#L2079)
 
 ```python
 class Api()
@@ -10438,7 +10441,7 @@ reimplemented here.
 
 <a id="fim.gui.app.Api.__init__"></a>
 
-#### [\_\_init\_\_](./gui/app.py#L2086)
+#### [\_\_init\_\_](./gui/app.py#L2095)
 
 ```python
 def __init__(*,
@@ -10450,7 +10453,8 @@ def __init__(*,
              on_batch_progress: Callable[[dict[str, object]], None]
              | None = None,
              preferences_path: Path | None = None,
-             safe_mode: bool = False) -> None
+             safe_mode: bool = False,
+             logging_governed_by: str | None = None) -> None
 ```
 
 Start with no run in flight.
@@ -10508,10 +10512,14 @@ Start with no run in flight.
   collides with — a real user's saved preferences.
 - `safe_mode` - This launch is in safe mode (`main`); the page
   shows `SAFE_MODE_WARNING` as its first startup warning.
+- `logging_governed_by` - What set this launch's logging ahead
+  of Settings, such as `--logging-config`; defaults to the
+  first logging environment variable set, if any. While
+  set, Settings' "Diagnostic logging" field is read-only.
 
 <a id="fim.gui.app.Api.start_run"></a>
 
-#### [start\_run](./gui/app.py#L2275)
+#### [start\_run](./gui/app.py#L2292)
 
 ```python
 @_log_bridge_call
@@ -10600,7 +10608,7 @@ driver thread, before this method was written; see
 
 <a id="fim.gui.app.Api.can_start_run"></a>
 
-#### [can\_start\_run](./gui/app.py#L2745)
+#### [can\_start\_run](./gui/app.py#L2762)
 
 ```python
 @_log_bridge_call
@@ -10620,7 +10628,7 @@ then refused would wipe the view of the run still in flight.
 
 <a id="fim.gui.app.Api.get_job_snapshot"></a>
 
-#### [get\_job\_snapshot](./gui/app.py#L2762)
+#### [get\_job\_snapshot](./gui/app.py#L2779)
 
 ```python
 @_log_bridge_call
@@ -10641,7 +10649,7 @@ Return a retained job's view level and latest addressed event.
 
 <a id="fim.gui.app.Api.close_job_document"></a>
 
-#### [close\_job\_document](./gui/app.py#L2782)
+#### [close\_job\_document](./gui/app.py#L2799)
 
 ```python
 @_log_bridge_call
@@ -10652,7 +10660,7 @@ Release a finished job's snapshot after its document closes.
 
 <a id="fim.gui.app.Api.set_job_view"></a>
 
-#### [set\_job\_view](./gui/app.py#L2792)
+#### [set\_job\_view](./gui/app.py#L2809)
 
 ```python
 @_log_bridge_call
@@ -10663,7 +10671,7 @@ Set an active job's rendering level and return its latest snapshot.
 
 <a id="fim.gui.app.Api.cancel_run"></a>
 
-#### [cancel\_run](./gui/app.py#L3034)
+#### [cancel\_run](./gui/app.py#L3051)
 
 ```python
 @_log_bridge_call
@@ -10679,7 +10687,7 @@ that arrives a moment after the run already finished on its own.
 
 <a id="fim.gui.app.Api.pause_run"></a>
 
-#### [pause\_run](./gui/app.py#L3052)
+#### [pause\_run](./gui/app.py#L3069)
 
 ```python
 @_log_bridge_call
@@ -10698,7 +10706,7 @@ resume from the checkpoint. The worker acknowledges with a pushed
 
 <a id="fim.gui.app.Api.pause_job"></a>
 
-#### [pause\_job](./gui/app.py#L3073)
+#### [pause\_job](./gui/app.py#L3090)
 
 ```python
 @_log_bridge_call
@@ -10709,7 +10717,7 @@ Pause one run or stop a sweep at its next resumable point.
 
 <a id="fim.gui.app.Api.save_run_object"></a>
 
-#### [save\_run\_object](./gui/app.py#L3095)
+#### [save\_run\_object](./gui/app.py#L3112)
 
 ```python
 @_log_bridge_call
@@ -10740,7 +10748,7 @@ reopened and fixed later; a valid one is saved as Planned.
 
 <a id="fim.gui.app.Api.list_run_objects"></a>
 
-#### [list\_run\_objects](./gui/app.py#L3140)
+#### [list\_run\_objects](./gui/app.py#L3157)
 
 ```python
 @_log_bridge_call
@@ -10756,7 +10764,7 @@ Return the Saved runs panel's rows (`object_bridge.list_rows`).
 
 <a id="fim.gui.app.Api.open_run_object"></a>
 
-#### [open\_run\_object](./gui/app.py#L3168)
+#### [open\_run\_object](./gui/app.py#L3185)
 
 ```python
 @_log_bridge_call
@@ -10780,7 +10788,7 @@ Return a saved run's form values, to edit it in Configure.
 
 <a id="fim.gui.app.Api.get_run_object_start_source"></a>
 
-#### [get\_run\_object\_start\_source](./gui/app.py#L3204)
+#### [get\_run\_object\_start\_source](./gui/app.py#L3221)
 
 ```python
 @_log_bridge_call
@@ -10805,7 +10813,7 @@ Check a saved copy against its source immediately before starting.
 
 <a id="fim.gui.app.Api.adopt_run_object_checkpoint"></a>
 
-#### [adopt\_run\_object\_checkpoint](./gui/app.py#L3241)
+#### [adopt\_run\_object\_checkpoint](./gui/app.py#L3258)
 
 ```python
 @_log_bridge_call
@@ -10830,7 +10838,7 @@ The planned run becomes paused at the source's checkpoint, so
 
 <a id="fim.gui.app.Api.start_run_object"></a>
 
-#### [start\_run\_object](./gui/app.py#L3272)
+#### [start\_run\_object](./gui/app.py#L3289)
 
 ```python
 @_log_bridge_call
@@ -10857,7 +10865,7 @@ its own object directory.
 
 <a id="fim.gui.app.Api.cancel_run_object"></a>
 
-#### [cancel\_run\_object](./gui/app.py#L3571)
+#### [cancel\_run\_object](./gui/app.py#L3588)
 
 ```python
 @_log_bridge_call
@@ -10877,7 +10885,7 @@ Cancel a saved run that is not executing in this window, keeping its data.
 
 <a id="fim.gui.app.Api.kill_run_object"></a>
 
-#### [kill\_run\_object](./gui/app.py#L3587)
+#### [kill\_run\_object](./gui/app.py#L3604)
 
 ```python
 @_log_bridge_call
@@ -10900,7 +10908,7 @@ window started reports the exit to its own tab as usual.
 
 <a id="fim.gui.app.Api.clone_run_object"></a>
 
-#### [clone\_run\_object](./gui/app.py#L3606)
+#### [clone\_run\_object](./gui/app.py#L3623)
 
 ```python
 @_log_bridge_call
@@ -10920,7 +10928,7 @@ Clone a saved run into a new object with the same configuration.
 
 <a id="fim.gui.app.Api.delete_run_object"></a>
 
-#### [delete\_run\_object](./gui/app.py#L3626)
+#### [delete\_run\_object](./gui/app.py#L3643)
 
 ```python
 @_log_bridge_call
@@ -10940,7 +10948,7 @@ Delete a saved run that is not executing, and all of its data.
 
 <a id="fim.gui.app.Api.stop_active_work"></a>
 
-#### [stop\_active\_work](./gui/app.py#L3641)
+#### [stop\_active\_work](./gui/app.py#L3658)
 
 ```python
 def stop_active_work(timeout: float,
@@ -10974,7 +10982,7 @@ sweep's own thread had already queued, never still growing.
 
 <a id="fim.gui.app.Api.on_window_closing"></a>
 
-#### [on\_window\_closing](./gui/app.py#L3720)
+#### [on\_window\_closing](./gui/app.py#L3737)
 
 ```python
 def on_window_closing(window: _EvaluatesJs) -> bool
@@ -10999,7 +11007,7 @@ arrives through `finish_close`.
 
 <a id="fim.gui.app.Api.request_close"></a>
 
-#### [request\_close](./gui/app.py#L3743)
+#### [request\_close](./gui/app.py#L3760)
 
 ```python
 def request_close() -> None
@@ -11009,7 +11017,7 @@ Close the window the way its close button does (the Quit menu item).
 
 <a id="fim.gui.app.Api.close_needs_confirmation"></a>
 
-#### [close\_needs\_confirmation](./gui/app.py#L3753)
+#### [close\_needs\_confirmation](./gui/app.py#L3770)
 
 ```python
 def close_needs_confirmation() -> bool
@@ -11019,7 +11027,7 @@ Return whether closing now would lose edits or interrupt work.
 
 <a id="fim.gui.app.Api.close_requirements"></a>
 
-#### [close\_requirements](./gui/app.py#L3871)
+#### [close\_requirements](./gui/app.py#L3888)
 
 ```python
 @_log_bridge_call
@@ -11037,7 +11045,7 @@ Return what closing the window now would affect, for its dialog.
 
 <a id="fim.gui.app.Api.finish_close"></a>
 
-#### [finish\_close](./gui/app.py#L3883)
+#### [finish\_close](./gui/app.py#L3900)
 
 ```python
 @_log_bridge_call
@@ -11056,7 +11064,7 @@ the window from a helper thread so this call can return first.
 
 <a id="fim.gui.app.Api.report_unsaved_edits"></a>
 
-#### [report\_unsaved\_edits](./gui/app.py#L3903)
+#### [report\_unsaved\_edits](./gui/app.py#L3920)
 
 ```python
 @_log_bridge_call
@@ -11084,7 +11092,7 @@ from Home can name every dirty document, including hidden ones.
 
 <a id="fim.gui.app.Api.open_output_folder"></a>
 
-#### [open\_output\_folder](./gui/app.py#L3966)
+#### [open\_output\_folder](./gui/app.py#L3983)
 
 ```python
 @_log_bridge_call
@@ -11103,7 +11111,7 @@ Reveal a completed run's output directory in the OS file browser.
 
 <a id="fim.gui.app.Api.get_run_setting_differences"></a>
 
-#### [get\_run\_setting\_differences](./gui/app.py#L4111)
+#### [get\_run\_setting\_differences](./gui/app.py#L4128)
 
 ```python
 @_log_bridge_call
@@ -11130,7 +11138,7 @@ configuration's run settings are in use (Settings saved, or
 
 <a id="fim.gui.app.Api.get_starter_form"></a>
 
-#### [get\_starter\_form](./gui/app.py#L4131)
+#### [get\_starter\_form](./gui/app.py#L4148)
 
 ```python
 @_log_bridge_call
@@ -11152,7 +11160,7 @@ calls instead.
 
 <a id="fim.gui.app.Api.get_starter_form_with_overrides"></a>
 
-#### [get\_starter\_form\_with\_overrides](./gui/app.py#L4148)
+#### [get\_starter\_form\_with\_overrides](./gui/app.py#L4165)
 
 ```python
 @_log_bridge_call
@@ -11194,7 +11202,7 @@ caller, never hidden behind values the botanist did not ask for.
 
 <a id="fim.gui.app.Api.get_initial_form"></a>
 
-#### [get\_initial\_form](./gui/app.py#L4192)
+#### [get\_initial\_form](./gui/app.py#L4209)
 
 ```python
 @_log_bridge_call
@@ -11220,7 +11228,7 @@ competing precedence rule against this restore path.
 
 <a id="fim.gui.app.Api.get_startup_behavior"></a>
 
-#### [get\_startup\_behavior](./gui/app.py#L4222)
+#### [get\_startup\_behavior](./gui/app.py#L4239)
 
 ```python
 @_log_bridge_call
@@ -11231,7 +11239,7 @@ Return how a fresh launch chooses its initial form values.
 
 <a id="fim.gui.app.Api.set_startup_behavior"></a>
 
-#### [set\_startup\_behavior](./gui/app.py#L4227)
+#### [set\_startup\_behavior](./gui/app.py#L4244)
 
 ```python
 @_log_bridge_call
@@ -11253,7 +11261,7 @@ Set how a fresh launch chooses its initial form values.
 
 <a id="fim.gui.app.Api.get_run_card_layout"></a>
 
-#### [get\_run\_card\_layout](./gui/app.py#L4250)
+#### [get\_run\_card\_layout](./gui/app.py#L4267)
 
 ```python
 @_log_bridge_call
@@ -11276,7 +11284,7 @@ Return how the Run card shows its graphs.
 
 <a id="fim.gui.app.Api.set_run_graphs"></a>
 
-#### [set\_run\_graphs](./gui/app.py#L4277)
+#### [set\_run\_graphs](./gui/app.py#L4294)
 
 ```python
 @_log_bridge_call
@@ -11298,7 +11306,7 @@ Remember which graphs the Run card shows together.
 
 <a id="fim.gui.app.Api.set_run_graph_columns"></a>
 
-#### [set\_run\_graph\_columns](./gui/app.py#L4296)
+#### [set\_run\_graph\_columns](./gui/app.py#L4313)
 
 ```python
 @_log_bridge_call
@@ -11319,7 +11327,7 @@ Set how many columns the Run card lays its graphs out in.
 
 <a id="fim.gui.app.Api.set_scatter_style"></a>
 
-#### [set\_scatter\_style](./gui/app.py#L4322)
+#### [set\_scatter\_style](./gui/app.py#L4339)
 
 ```python
 @_log_bridge_call
@@ -11340,7 +11348,7 @@ Choose how the scatter plot draws its points.
 
 <a id="fim.gui.app.Api.set_trajectory_display"></a>
 
-#### [set\_trajectory\_display](./gui/app.py#L4339)
+#### [set\_trajectory\_display](./gui/app.py#L4356)
 
 ```python
 @_log_bridge_call
@@ -11368,7 +11376,7 @@ either way.
 
 <a id="fim.gui.app.Api.set_trajectory_band_width"></a>
 
-#### [set\_trajectory\_band\_width](./gui/app.py#L4365)
+#### [set\_trajectory\_band\_width](./gui/app.py#L4382)
 
 ```python
 @_log_bridge_call
@@ -11393,7 +11401,7 @@ window) and the standard-error band of the averaged displays.
 
 <a id="fim.gui.app.Api.set_show_identity_recovery_trajectory"></a>
 
-#### [set\_show\_identity\_recovery\_trajectory](./gui/app.py#L4388)
+#### [set\_show\_identity\_recovery\_trajectory](./gui/app.py#L4405)
 
 ```python
 @_log_bridge_call
@@ -11421,7 +11429,7 @@ tracks or saves.
 
 <a id="fim.gui.app.Api.get_default_ploidy"></a>
 
-#### [get\_default\_ploidy](./gui/app.py#L4414)
+#### [get\_default\_ploidy](./gui/app.py#L4431)
 
 ```python
 @_log_bridge_call
@@ -11432,7 +11440,7 @@ Return the default ploidy: `"2"` unless changed; `""` asks each time.
 
 <a id="fim.gui.app.Api.set_default_ploidy"></a>
 
-#### [set\_default\_ploidy](./gui/app.py#L4419)
+#### [set\_default\_ploidy](./gui/app.py#L4436)
 
 ```python
 @_log_bridge_call
@@ -11454,7 +11462,7 @@ Set the ploidy a fresh configuration's form starts on.
 
 <a id="fim.gui.app.Api.validate_form"></a>
 
-#### [validate\_form](./gui/app.py#L4440)
+#### [validate\_form](./gui/app.py#L4457)
 
 ```python
 @_log_bridge_call
@@ -11487,7 +11495,7 @@ Validate the form exactly as "Run simulation" would.
 
 <a id="fim.gui.app.Api.get_initial_state_panels"></a>
 
-#### [get\_initial\_state\_panels](./gui/app.py#L4477)
+#### [get\_initial\_state\_panels](./gui/app.py#L4494)
 
 ```python
 @_log_bridge_call
@@ -11519,7 +11527,7 @@ state would show at generation 0.
 
 <a id="fim.gui.app.Api.get_initial_state_deme_pair_panel"></a>
 
-#### [get\_initial\_state\_deme\_pair\_panel](./gui/app.py#L4529)
+#### [get\_initial\_state\_deme\_pair\_panel](./gui/app.py#L4546)
 
 ```python
 @_log_bridge_call
@@ -11547,7 +11555,7 @@ pair as separate panels (`d > 6`).
 
 <a id="fim.gui.app.Api.get_equilibrium_predictions"></a>
 
-#### [get\_equilibrium\_predictions](./gui/app.py#L4566)
+#### [get\_equilibrium\_predictions](./gui/app.py#L4583)
 
 ```python
 @_log_bridge_call
@@ -11592,7 +11600,7 @@ of how large `N`/`d` are.
 
 <a id="fim.gui.app.Api.get_equilibrium_grid"></a>
 
-#### [get\_equilibrium\_grid](./gui/app.py#L4616)
+#### [get\_equilibrium\_grid](./gui/app.py#L4633)
 
 ```python
 @_log_bridge_call
@@ -11640,7 +11648,7 @@ integer value, not an interpolated blur (`_grid_axis_values`).
 
 <a id="fim.gui.app.Api.get_equilibrium_curve"></a>
 
-#### [get\_equilibrium\_curve](./gui/app.py#L4703)
+#### [get\_equilibrium\_curve](./gui/app.py#L4720)
 
 ```python
 @_log_bridge_call
@@ -11669,7 +11677,7 @@ samples an interval densely and spaces its points by the response.
 
 <a id="fim.gui.app.Api.get_equilibrium_sweep"></a>
 
-#### [get\_equilibrium\_sweep](./gui/app.py#L4748)
+#### [get\_equilibrium\_sweep](./gui/app.py#L4765)
 
 ```python
 @_log_bridge_call
@@ -11729,7 +11737,7 @@ the marker moves, with no extra bridge round trip per tick.
 
 <a id="fim.gui.app.Api.load_yaml"></a>
 
-#### [load\_yaml](./gui/app.py#L4872)
+#### [load\_yaml](./gui/app.py#L4889)
 
 ```python
 @_log_bridge_call
@@ -11755,7 +11763,7 @@ changed (`_loaded_run_settings`).
 
 <a id="fim.gui.app.Api.queue_startup_configuration"></a>
 
-#### [queue\_startup\_configuration](./gui/app.py#L4919)
+#### [queue\_startup\_configuration](./gui/app.py#L4936)
 
 ```python
 def queue_startup_configuration(path: Path) -> None
@@ -11779,7 +11787,7 @@ the page's warning banner, rather than a failed launch.
 
 <a id="fim.gui.app.Api.take_startup_configuration"></a>
 
-#### [take\_startup\_configuration](./gui/app.py#L4943)
+#### [take\_startup\_configuration](./gui/app.py#L4960)
 
 ```python
 @_log_bridge_call
@@ -11799,7 +11807,7 @@ One-shot, like `get_startup_warnings`: the first call drains it.
 
 <a id="fim.gui.app.Api.list_examples"></a>
 
-#### [list\_examples](./gui/app.py#L4960)
+#### [list\_examples](./gui/app.py#L4977)
 
 ```python
 @_log_bridge_call
@@ -11833,7 +11841,7 @@ example's form values once the user loads it.
 
 <a id="fim.gui.app.Api.load_example"></a>
 
-#### [load\_example](./gui/app.py#L5009)
+#### [load\_example](./gui/app.py#L5026)
 
 ```python
 @_log_bridge_call
@@ -11866,7 +11874,7 @@ saved Settings are not changed (`_loaded_run_settings`).
 
 <a id="fim.gui.app.Api.open_saved_example"></a>
 
-#### [open\_saved\_example](./gui/app.py#L5047)
+#### [open\_saved\_example](./gui/app.py#L5064)
 
 ```python
 @_log_bridge_call
@@ -11895,7 +11903,7 @@ again first. The page then opens it like any run, which takes
 
 <a id="fim.gui.app.Api.load_run_configuration"></a>
 
-#### [load\_run\_configuration](./gui/app.py#L5091)
+#### [load\_run\_configuration](./gui/app.py#L5108)
 
 ```python
 @_log_bridge_call
@@ -11934,7 +11942,7 @@ cleared, and the name and description come from the run's
 
 <a id="fim.gui.app.Api.list_presets"></a>
 
-#### [list\_presets](./gui/app.py#L5155)
+#### [list\_presets](./gui/app.py#L5172)
 
 ```python
 @_log_bridge_call
@@ -11983,7 +11991,7 @@ only once the user actually picks it.
 
 <a id="fim.gui.app.Api.get_preset_form_values"></a>
 
-#### [get\_preset\_form\_values](./gui/app.py#L5220)
+#### [get\_preset\_form\_values](./gui/app.py#L5237)
 
 ```python
 @_log_bridge_call
@@ -12019,7 +12027,7 @@ Return one preset's own form values, ready for `applyFormValues`.
 
 <a id="fim.gui.app.Api.load_preset"></a>
 
-#### [load\_preset](./gui/app.py#L5262)
+#### [load\_preset](./gui/app.py#L5279)
 
 ```python
 @_log_bridge_call
@@ -12049,7 +12057,7 @@ user's Settings (`_loaded_run_settings`).
 
 <a id="fim.gui.app.Api.get_preset_yaml"></a>
 
-#### [get\_preset\_yaml](./gui/app.py#L5287)
+#### [get\_preset\_yaml](./gui/app.py#L5304)
 
 ```python
 @_log_bridge_call
@@ -12095,7 +12103,7 @@ saved preset).
 
 <a id="fim.gui.app.Api.save_current_as_preset"></a>
 
-#### [save\_current\_as\_preset](./gui/app.py#L5351)
+#### [save\_current\_as\_preset](./gui/app.py#L5368)
 
 ```python
 @_log_bridge_call
@@ -12127,7 +12135,7 @@ Save `values` as a user preset named `name`, persisted immediately.
 
 <a id="fim.gui.app.Api.delete_user_preset"></a>
 
-#### [delete\_user\_preset](./gui/app.py#L5386)
+#### [delete\_user\_preset](./gui/app.py#L5403)
 
 ```python
 @_log_bridge_call
@@ -12142,7 +12150,7 @@ affordance only ever offers a name it just listed.
 
 <a id="fim.gui.app.Api.save_yaml"></a>
 
-#### [save\_yaml](./gui/app.py#L5398)
+#### [save\_yaml](./gui/app.py#L5415)
 
 ```python
 @_log_bridge_call
@@ -12166,7 +12174,7 @@ Validate the form, then save it as a `fim run`-compatible YAML file.
 
 <a id="fim.gui.app.Api.export_graph_image"></a>
 
-#### [export\_graph\_image](./gui/app.py#L5435)
+#### [export\_graph\_image](./gui/app.py#L5452)
 
 ```python
 @_log_bridge_call
@@ -12203,7 +12211,7 @@ gap `save_yaml`'s own config export, just above, does not cover.
 
 <a id="fim.gui.app.Api.get_default_max_workers"></a>
 
-#### [get\_default\_max\_workers](./gui/app.py#L5488)
+#### [get\_default\_max\_workers](./gui/app.py#L5505)
 
 ```python
 @_log_bridge_call
@@ -12219,7 +12227,7 @@ workers` directly rather than inventing a second default.
 
 <a id="fim.gui.app.Api.get_engine_backend_availability"></a>
 
-#### [get\_engine\_backend\_availability](./gui/app.py#L5499)
+#### [get\_engine\_backend\_availability](./gui/app.py#L5516)
 
 ```python
 @_log_bridge_call
@@ -12261,7 +12269,7 @@ bind a copy at import time and quietly defeat exactly that hook.
 
 <a id="fim.gui.app.Api.get_significant_digits"></a>
 
-#### [get\_significant\_digits](./gui/app.py#L5535)
+#### [get\_significant\_digits](./gui/app.py#L5552)
 
 ```python
 @_log_bridge_call
@@ -12280,7 +12288,7 @@ back).
 
 <a id="fim.gui.app.Api.set_significant_digits"></a>
 
-#### [set\_significant\_digits](./gui/app.py#L5549)
+#### [set\_significant\_digits](./gui/app.py#L5566)
 
 ```python
 @_log_bridge_call
@@ -12310,9 +12318,53 @@ ever about a *run's own* output, never this GUI-local setting.
   decimal digits, so anything past that bound would just
   print noise, not real information.
 
+<a id="fim.gui.app.Api.get_diagnostic_logging"></a>
+
+#### [get\_diagnostic\_logging](./gui/app.py#L5603)
+
+```python
+@_log_bridge_call
+def get_diagnostic_logging() -> dict[str, Any]
+```
+
+Return Settings' "Diagnostic logging" choice, and whether it applies.
+
+**Returns**:
+
+- ``{"level"` - "normal" | "detailed", "editable": bool,
+- `"governedBy"` - str | None}`. `editable` is `False` while
+  `governedBy` (`--logging-config` or a `FIM_LOG*` variable)
+  sets logging instead; the field then shows a hint.
+
+<a id="fim.gui.app.Api.set_diagnostic_logging"></a>
+
+#### [set\_diagnostic\_logging](./gui/app.py#L5619)
+
+```python
+@_log_bridge_call
+def set_diagnostic_logging(level: str) -> dict[str, Any]
+```
+
+Save and apply Settings' "Diagnostic logging" choice.
+
+Applied at once, and at every later launch: "detailed" records
+DEBUG lines in `fim.log` for a problem report; "normal" returns
+to the usual level.
+
+**Arguments**:
+
+- `level` - `"normal"` or `"detailed"`.
+
+
+**Returns**:
+
+- ``{"ok"` - True, "level": level}`, or `{"ok": False, "message":
+  str}` for an unknown level or while something else governs
+  logging.
+
 <a id="fim.gui.app.Api.get_dark_mode_override"></a>
 
-#### [get\_dark\_mode\_override](./gui/app.py#L5586)
+#### [get\_dark\_mode\_override](./gui/app.py#L5654)
 
 ```python
 @_log_bridge_call
@@ -12330,7 +12382,7 @@ dark_mode_override` is already the one place this value lives.
 
 <a id="fim.gui.app.Api.set_dark_mode_override"></a>
 
-#### [set\_dark\_mode\_override](./gui/app.py#L5599)
+#### [set\_dark\_mode\_override](./gui/app.py#L5667)
 
 ```python
 @_log_bridge_call
@@ -12355,7 +12407,7 @@ Change the saved dark-mode override (Configure's own field).
 
 <a id="fim.gui.app.Api.get_default_run_settings"></a>
 
-#### [get\_default\_run\_settings](./gui/app.py#L5625)
+#### [get\_default\_run\_settings](./gui/app.py#L5693)
 
 ```python
 @_log_bridge_call
@@ -12389,7 +12441,7 @@ value for that one field and reported at launch
 
 <a id="fim.gui.app.Api.get_expert_settings_info"></a>
 
-#### [get\_expert\_settings\_info](./gui/app.py#L5693)
+#### [get\_expert\_settings\_info](./gui/app.py#L5761)
 
 ```python
 @_log_bridge_call
@@ -12409,7 +12461,7 @@ Return how Settings lists the Expert Settings.
 
 <a id="fim.gui.app.Api.set_default_run_settings"></a>
 
-#### [set\_default\_run\_settings](./gui/app.py#L5707)
+#### [set\_default\_run\_settings](./gui/app.py#L5775)
 
 ```python
 @_log_bridge_call
@@ -12454,7 +12506,7 @@ form no longer submits at all.
 
 <a id="fim.gui.app.Api.get_results_location"></a>
 
-#### [get\_results\_location](./gui/app.py#L5756)
+#### [get\_results\_location](./gui/app.py#L5824)
 
 ```python
 @_log_bridge_call
@@ -12484,7 +12536,7 @@ identical field (§5, Option D4).
 
 <a id="fim.gui.app.Api.set_results_location"></a>
 
-#### [set\_results\_location](./gui/app.py#L5789)
+#### [set\_results\_location](./gui/app.py#L5857)
 
 ```python
 @_log_bridge_call
@@ -12517,7 +12569,7 @@ location_override` is what applies a saved value, once, the
 
 <a id="fim.gui.app.Api.browse_for_results_location"></a>
 
-#### [browse\_for\_results\_location](./gui/app.py#L5825)
+#### [browse\_for\_results\_location](./gui/app.py#L5893)
 
 ```python
 @_log_bridge_call
@@ -12537,7 +12589,7 @@ Browse for a results/logs directory via the OS's own native folder picker.
 
 <a id="fim.gui.app.Api.get_welcome_dismissed"></a>
 
-#### [get\_welcome\_dismissed](./gui/app.py#L5845)
+#### [get\_welcome\_dismissed](./gui/app.py#L5913)
 
 ```python
 @_log_bridge_call
@@ -12553,7 +12605,7 @@ at all.
 
 <a id="fim.gui.app.Api.dismiss_welcome"></a>
 
-#### [dismiss\_welcome](./gui/app.py#L5856)
+#### [dismiss\_welcome](./gui/app.py#L5924)
 
 ```python
 @_log_bridge_call
@@ -12568,7 +12620,7 @@ actions the user picks, never un-called.
 
 <a id="fim.gui.app.Api.get_statistics_catalog"></a>
 
-#### [get\_statistics\_catalog](./gui/app.py#L5867)
+#### [get\_statistics\_catalog](./gui/app.py#L5935)
 
 ```python
 @_log_bridge_call
@@ -12590,7 +12642,7 @@ statistic is defined.
 
 <a id="fim.gui.app.Api.set_shown_statistics"></a>
 
-#### [set\_shown\_statistics](./gui/app.py#L5888)
+#### [set\_shown\_statistics](./gui/app.py#L5956)
 
 ```python
 @_log_bridge_call
@@ -12618,7 +12670,7 @@ text`). A saved run's results never change.
 
 <a id="fim.gui.app.Api.get_pairwise_max_demes"></a>
 
-#### [get\_pairwise\_max\_demes](./gui/app.py#L5919)
+#### [get\_pairwise\_max\_demes](./gui/app.py#L5987)
 
 ```python
 @_log_bridge_call
@@ -12629,7 +12681,7 @@ Return the largest deme count whose runs save `pairwise.json` in full.
 
 <a id="fim.gui.app.Api.get_background_work_settings"></a>
 
-#### [get\_background\_work\_settings](./gui/app.py#L5924)
+#### [get\_background\_work\_settings](./gui/app.py#L5992)
 
 ```python
 @_log_bridge_call
@@ -12640,7 +12692,7 @@ Return saved background-work settings and the derived CPU budget.
 
 <a id="fim.gui.app.Api.set_background_work_settings"></a>
 
-#### [set\_background\_work\_settings](./gui/app.py#L5954)
+#### [set\_background\_work\_settings](./gui/app.py#L6022)
 
 ```python
 @_log_bridge_call
@@ -12656,7 +12708,7 @@ Save priority and CPU/memory reserves for jobs started afterward.
 
 <a id="fim.gui.app.Api.get_memory_status"></a>
 
-#### [get\_memory\_status](./gui/app.py#L5977)
+#### [get\_memory\_status](./gui/app.py#L6045)
 
 ```python
 @_log_bridge_call
@@ -12667,7 +12719,7 @@ Return current memory availability and pause controls when needed.
 
 <a id="fim.gui.app.Api.set_pairwise_max_demes"></a>
 
-#### [set\_pairwise\_max\_demes](./gui/app.py#L6010)
+#### [set\_pairwise\_max\_demes](./gui/app.py#L6078)
 
 ```python
 @_log_bridge_call
@@ -12691,7 +12743,7 @@ Set the largest deme count whose runs save every pair's statistics.
 
 <a id="fim.gui.app.Api.get_startup_warnings"></a>
 
-#### [get\_startup\_warnings](./gui/app.py#L6034)
+#### [get\_startup\_warnings](./gui/app.py#L6102)
 
 ```python
 @_log_bridge_call
@@ -12711,7 +12763,7 @@ own docstring on why this exists instead of one).
 
 <a id="fim.gui.app.Api.get_live_deme_pair"></a>
 
-#### [get\_live\_deme\_pair](./gui/app.py#L6050)
+#### [get\_live\_deme\_pair](./gui/app.py#L6118)
 
 ```python
 @_log_bridge_call
@@ -12729,7 +12781,7 @@ unlike `_significant_digits`'s own thread-start snapshot.
 
 <a id="fim.gui.app.Api.set_live_deme_pair"></a>
 
-#### [set\_live\_deme\_pair](./gui/app.py#L6066)
+#### [set\_live\_deme\_pair](./gui/app.py#L6134)
 
 ```python
 @_log_bridge_call
@@ -12780,7 +12832,7 @@ than crash the whole push).
 
 <a id="fim.gui.app.Api.list_recent_runs"></a>
 
-#### [list\_recent\_runs](./gui/app.py#L6128)
+#### [list\_recent\_runs](./gui/app.py#L6196)
 
 ```python
 @_log_bridge_call
@@ -12802,7 +12854,7 @@ no single trajectory of its own to open.
 
 <a id="fim.gui.app.Api.list_home_runs"></a>
 
-#### [list\_home\_runs](./gui/app.py#L6163)
+#### [list\_home\_runs](./gui/app.py#L6231)
 
 ```python
 @_log_bridge_call
@@ -12836,7 +12888,7 @@ asked for this heavier per-row read, so neither pays for it.
 
 <a id="fim.gui.app.Api.list_studies"></a>
 
-#### [list\_studies](./gui/app.py#L6194)
+#### [list\_studies](./gui/app.py#L6262)
 
 ```python
 @_log_bridge_call
@@ -12868,7 +12920,7 @@ List every Study, oldest first (matching `groups.list_studies`'s own order).
 
 <a id="fim.gui.app.Api.list_experiments"></a>
 
-#### [list\_experiments](./gui/app.py#L6249)
+#### [list\_experiments](./gui/app.py#L6317)
 
 ```python
 @_log_bridge_call
@@ -12893,7 +12945,7 @@ List every Experiment, oldest first.
 
 <a id="fim.gui.app.Api.get_study_run_summary"></a>
 
-#### [get\_study\_run\_summary](./gui/app.py#L6288)
+#### [get\_study\_run\_summary](./gui/app.py#L6356)
 
 ```python
 @_log_bridge_call
@@ -12921,7 +12973,7 @@ its own runs' config summaries and statistics.
 
 <a id="fim.gui.app.Api.create_study"></a>
 
-#### [create\_study](./gui/app.py#L6320)
+#### [create\_study](./gui/app.py#L6388)
 
 ```python
 @_log_bridge_call
@@ -12943,7 +12995,7 @@ Blank `description`/`documentation` are stored as unset.
 
 <a id="fim.gui.app.Api.create_experiment"></a>
 
-#### [create\_experiment](./gui/app.py#L6353)
+#### [create\_experiment](./gui/app.py#L6421)
 
 ```python
 @_log_bridge_call
@@ -12956,7 +13008,7 @@ Create a new, empty Experiment. See `create_study`.
 
 <a id="fim.gui.app.Api.get_details"></a>
 
-#### [get\_details](./gui/app.py#L6368)
+#### [get\_details](./gui/app.py#L6436)
 
 ```python
 @_log_bridge_call
@@ -12983,7 +13035,7 @@ read fresh from disk each time.
 
 <a id="fim.gui.app.Api.update_study_details"></a>
 
-#### [update\_study\_details](./gui/app.py#L6407)
+#### [update\_study\_details](./gui/app.py#L6475)
 
 ```python
 @_log_bridge_call
@@ -13004,7 +13056,7 @@ The details dialog's Save (`webui/screens/details.js`). Blank
 
 <a id="fim.gui.app.Api.update_experiment_details"></a>
 
-#### [update\_experiment\_details](./gui/app.py#L6432)
+#### [update\_experiment\_details](./gui/app.py#L6500)
 
 ```python
 @_log_bridge_call
@@ -13018,7 +13070,7 @@ See `update_study_details`.
 
 <a id="fim.gui.app.Api.update_run_details"></a>
 
-#### [update\_run\_details](./gui/app.py#L6451)
+#### [update\_run\_details](./gui/app.py#L6519)
 
 ```python
 @_log_bridge_call
@@ -13039,7 +13091,7 @@ Blank text clears a field; a run may have neither. The run's own
 
 <a id="fim.gui.app.Api.get_run_context"></a>
 
-#### [get\_run\_context](./gui/app.py#L6479)
+#### [get\_run\_context](./gui/app.py#L6547)
 
 ```python
 @_log_bridge_call
@@ -13073,7 +13125,7 @@ description (`webui/screens/details.js`).
 
 <a id="fim.gui.app.Api.ensure_default_study"></a>
 
-#### [ensure\_default\_study](./gui/app.py#L6539)
+#### [ensure\_default\_study](./gui/app.py#L6607)
 
 ```python
 @_log_bridge_call
@@ -13096,7 +13148,7 @@ never gains this call at all.
 
 <a id="fim.gui.app.Api.ensure_examples"></a>
 
-#### [ensure\_examples](./gui/app.py#L6558)
+#### [ensure\_examples](./gui/app.py#L6626)
 
 ```python
 @_log_bridge_call
@@ -13120,7 +13172,7 @@ brought it up to date.
 
 <a id="fim.gui.app.Api.add_run_to_study"></a>
 
-#### [add\_run\_to\_study](./gui/app.py#L6582)
+#### [add\_run\_to\_study](./gui/app.py#L6650)
 
 ```python
 @_log_bridge_call
@@ -13136,7 +13188,7 @@ Add one existing Run directory to a Study; idempotent.
 
 <a id="fim.gui.app.Api.add_study_to_experiment"></a>
 
-#### [add\_study\_to\_experiment](./gui/app.py#L6596)
+#### [add\_study\_to\_experiment](./gui/app.py#L6664)
 
 ```python
 @_log_bridge_call
@@ -13153,7 +13205,7 @@ Add one existing Study to an Experiment; idempotent.
 
 <a id="fim.gui.app.Api.set_experiment_closed"></a>
 
-#### [set\_experiment\_closed](./gui/app.py#L6612)
+#### [set\_experiment\_closed](./gui/app.py#L6680)
 
 ```python
 @_log_bridge_call
@@ -13173,7 +13225,7 @@ Closing is refused while a Run of one of its Studies is running
 
 <a id="fim.gui.app.Api.set_study_closed"></a>
 
-#### [set\_study\_closed](./gui/app.py#L6635)
+#### [set\_study\_closed](./gui/app.py#L6703)
 
 ```python
 @_log_bridge_call
@@ -13195,7 +13247,7 @@ a Run.
 
 <a id="fim.gui.app.Api.delete_study"></a>
 
-#### [delete\_study](./gui/app.py#L6656)
+#### [delete\_study](./gui/app.py#L6724)
 
 ```python
 @_log_bridge_call
@@ -13222,7 +13274,7 @@ A read-only example Run the Study holds is kept too
 
 <a id="fim.gui.app.Api.delete_study_runs"></a>
 
-#### [delete\_study\_runs](./gui/app.py#L6693)
+#### [delete\_study\_runs](./gui/app.py#L6761)
 
 ```python
 @_log_bridge_call
@@ -13247,7 +13299,7 @@ A read-only example Run stays in the Study and counts as kept.
 
 <a id="fim.gui.app.Api.delete_experiment"></a>
 
-#### [delete\_experiment](./gui/app.py#L6722)
+#### [delete\_experiment](./gui/app.py#L6790)
 
 ```python
 @_log_bridge_call
@@ -13267,7 +13319,7 @@ A read-only Study the Experiment holds is kept
 
 <a id="fim.gui.app.Api.copy_study"></a>
 
-#### [copy\_study](./gui/app.py#L6753)
+#### [copy\_study](./gui/app.py#L6821)
 
 ```python
 @_log_bridge_call
@@ -13284,7 +13336,7 @@ Copy a Study's own run list into a new, independent Study.
 
 <a id="fim.gui.app.Api.get_sweepable_keys"></a>
 
-#### [get\_sweepable\_keys](./gui/app.py#L6768)
+#### [get\_sweepable\_keys](./gui/app.py#L6836)
 
 ```python
 @_log_bridge_call
@@ -13295,7 +13347,7 @@ Return every parameter a sweep may vary, with its axis metadata.
 
 <a id="fim.gui.app.Api.plan_sweep"></a>
 
-#### [plan\_sweep](./gui/app.py#L6773)
+#### [plan\_sweep](./gui/app.py#L6841)
 
 ```python
 @_log_bridge_call
@@ -13320,7 +13372,7 @@ Enumerate and validate a sweep without running anything.
 
 <a id="fim.gui.app.Api.start_sweep"></a>
 
-#### [start\_sweep](./gui/app.py#L6873)
+#### [start\_sweep](./gui/app.py#L6941)
 
 ```python
 @_log_bridge_call
@@ -13351,7 +13403,7 @@ at or over the size threshold, until `confirmed` is true.
 
 <a id="fim.gui.app.Api.resume_sweep"></a>
 
-#### [resume\_sweep](./gui/app.py#L6975)
+#### [resume\_sweep](./gui/app.py#L7043)
 
 ```python
 @_log_bridge_call
@@ -13384,7 +13436,7 @@ Run the points of an existing sweep Study that are still missing.
 
 <a id="fim.gui.app.Api.cancel_sweep"></a>
 
-#### [cancel\_sweep](./gui/app.py#L7092)
+#### [cancel\_sweep](./gui/app.py#L7160)
 
 ```python
 @_log_bridge_call
@@ -13395,7 +13447,7 @@ Stop one sweep: its current point is cancelled, and the rest skipped.
 
 <a id="fim.gui.app.Api.get_sweep_status"></a>
 
-#### [get\_sweep\_status](./gui/app.py#L7109)
+#### [get\_sweep\_status](./gui/app.py#L7177)
 
 ```python
 @_log_bridge_call
@@ -13406,7 +13458,7 @@ Return a sweep Study's planned points with their derived states.
 
 <a id="fim.gui.app.Api.get_sweep_results"></a>
 
-#### [get\_sweep\_results](./gui/app.py#L7126)
+#### [get\_sweep\_results](./gui/app.py#L7194)
 
 ```python
 @_log_bridge_call
@@ -13417,7 +13469,7 @@ Return a sweep Study's finished points and their statistics.
 
 <a id="fim.gui.app.Api.estimate_sweep_cost"></a>
 
-#### [estimate\_sweep\_cost](./gui/app.py#L7134)
+#### [estimate\_sweep\_cost](./gui/app.py#L7202)
 
 ```python
 @_log_bridge_call
@@ -13447,7 +13499,7 @@ run already exists cost nothing and are left out.
 
 <a id="fim.gui.app.Api.get_sweep_eta"></a>
 
-#### [get\_sweep\_eta](./gui/app.py#L7201)
+#### [get\_sweep\_eta](./gui/app.py#L7269)
 
 ```python
 @_log_bridge_call
@@ -13467,7 +13519,7 @@ goes, and read from files, so it works while the sweep runs.
 
 <a id="fim.gui.app.Api.get_sweep_series"></a>
 
-#### [get\_sweep\_series](./gui/app.py#L7226)
+#### [get\_sweep\_series](./gui/app.py#L7294)
 
 ```python
 @_log_bridge_call
@@ -13494,7 +13546,7 @@ Return a statistic as response curves across a sweep's axes.
 
 <a id="fim.gui.app.Api.get_sweep_trajectories"></a>
 
-#### [get\_sweep\_trajectories](./gui/app.py#L7253)
+#### [get\_sweep\_trajectories](./gui/app.py#L7321)
 
 ```python
 @_log_bridge_call
@@ -13521,7 +13573,7 @@ Return how each point approached equilibrium, for the overlay chart.
 
 <a id="fim.gui.app.Api.compare_sweeps"></a>
 
-#### [compare\_sweeps](./gui/app.py#L7279)
+#### [compare\_sweeps](./gui/app.py#L7347)
 
 ```python
 @_log_bridge_call
@@ -13551,7 +13603,7 @@ Nothing is stored; the comparison is worked out on each call.
 
 <a id="fim.gui.app.Api.get_sweep_theory"></a>
 
-#### [get\_sweep\_theory](./gui/app.py#L7308)
+#### [get\_sweep\_theory](./gui/app.py#L7376)
 
 ```python
 @_log_bridge_call
@@ -13578,7 +13630,7 @@ every statistic, never an error.
 
 <a id="fim.gui.app.Api.export_sweep_table"></a>
 
-#### [export\_sweep\_table](./gui/app.py#L7334)
+#### [export\_sweep\_table](./gui/app.py#L7402)
 
 ```python
 @_log_bridge_call
@@ -13611,7 +13663,7 @@ overwritten once the researcher has chosen it.
 
 <a id="fim.gui.app.Api.copy_experiment"></a>
 
-#### [copy\_experiment](./gui/app.py#L7507)
+#### [copy\_experiment](./gui/app.py#L7575)
 
 ```python
 @_log_bridge_call
@@ -13628,7 +13680,7 @@ Copy an Experiment's own study list into a new, independent Experiment.
 
 <a id="fim.gui.app.Api.delete_runs"></a>
 
-#### [delete\_runs](./gui/app.py#L7522)
+#### [delete\_runs](./gui/app.py#L7590)
 
 ```python
 @_log_bridge_call
@@ -13664,7 +13716,7 @@ nothing at all is deleted and the refusal is reported.
 
 <a id="fim.gui.app.Api.delete_selected"></a>
 
-#### [delete\_selected](./gui/app.py#L7556)
+#### [delete\_selected](./gui/app.py#L7624)
 
 ```python
 @_log_bridge_call
@@ -13724,7 +13776,7 @@ policy) rather than double-counted or treated as a failure.
 
 <a id="fim.gui.app.Api.get_batch_replicate_summary"></a>
 
-#### [get\_batch\_replicate\_summary](./gui/app.py#L7657)
+#### [get\_batch\_replicate\_summary](./gui/app.py#L7725)
 
 ```python
 @_log_bridge_call
@@ -13766,7 +13818,7 @@ already uses — no second naming scheme.
 
 <a id="fim.gui.app.Api.get_batch_pair_statistics"></a>
 
-#### [get\_batch\_pair\_statistics](./gui/app.py#L7720)
+#### [get\_batch\_pair\_statistics](./gui/app.py#L7788)
 
 ```python
 @_log_bridge_call
@@ -13800,7 +13852,7 @@ existed, or above its deme-count limit).
 
 <a id="fim.gui.app.Api.open_run"></a>
 
-#### [open\_run](./gui/app.py#L7770)
+#### [open\_run](./gui/app.py#L7838)
 
 ```python
 @_log_bridge_call
@@ -13873,7 +13925,7 @@ reuse, not a second rendering path.
 
 <a id="fim.gui.app.Api.open_batch"></a>
 
-#### [open\_batch](./gui/app.py#L7961)
+#### [open\_batch](./gui/app.py#L8029)
 
 ```python
 @_log_bridge_call
@@ -13933,7 +13985,7 @@ Home screen's own reopen spinner (`open-run.js`'s own
 
 <a id="fim.gui.app.Api.open_study"></a>
 
-#### [open\_study](./gui/app.py#L8089)
+#### [open\_study](./gui/app.py#L8157)
 
 ```python
 @_log_bridge_call
@@ -14000,7 +14052,7 @@ refuse," not a bug).
 
 <a id="fim.gui.app.Api.compare_runs"></a>
 
-#### [compare\_runs](./gui/app.py#L8232)
+#### [compare\_runs](./gui/app.py#L8300)
 
 ```python
 @_log_bridge_call
@@ -14053,7 +14105,7 @@ animation screen's own frame sampler already computes.
 
 <a id="fim.gui.app.Api.get_animation_frames"></a>
 
-#### [get\_animation\_frames](./gui/app.py#L8318)
+#### [get\_animation\_frames](./gui/app.py#L8386)
 
 ```python
 @_log_bridge_call
@@ -14093,7 +14145,7 @@ any kind during playback.
 
 <a id="fim.gui.app.Api.get_animation_deme_pair_frames"></a>
 
-#### [get\_animation\_deme\_pair\_frames](./gui/app.py#L8385)
+#### [get\_animation\_deme\_pair\_frames](./gui/app.py#L8453)
 
 ```python
 @_log_bridge_call
@@ -14137,7 +14189,7 @@ shape the default view's own frames already arrived in.
 
 <a id="fim.gui.app.Api.get_deme_pair_panel"></a>
 
-#### [get\_deme\_pair\_panel](./gui/app.py#L8450)
+#### [get\_deme\_pair\_panel](./gui/app.py#L8518)
 
 ```python
 @_log_bridge_call
@@ -14179,7 +14231,7 @@ small `d`).
 
 <a id="fim.gui.app.Api.get_batch_deme_pair_panel"></a>
 
-#### [get\_batch\_deme\_pair\_panel](./gui/app.py#L8496)
+#### [get\_batch\_deme\_pair\_panel](./gui/app.py#L8564)
 
 ```python
 @_log_bridge_call
@@ -14218,7 +14270,7 @@ itself.
 
 <a id="fim.gui.app.Api.get_batch_animation_frames"></a>
 
-#### [get\_batch\_animation\_frames](./gui/app.py#L8543)
+#### [get\_batch\_animation\_frames](./gui/app.py#L8611)
 
 ```python
 @_log_bridge_call
@@ -14265,7 +14317,7 @@ recent_runs`/`open_run` already use.
 
 <a id="fim.gui.app.Api.ping"></a>
 
-#### [ping](./gui/app.py#L8615)
+#### [ping](./gui/app.py#L8683)
 
 ```python
 @_log_bridge_call
@@ -14283,7 +14335,7 @@ loaded and reached Python.
 
 <a id="fim.gui.app.Api.ping_from_worker"></a>
 
-#### [ping\_from\_worker](./gui/app.py#L8631)
+#### [ping\_from\_worker](./gui/app.py#L8699)
 
 ```python
 @_log_bridge_call
@@ -14303,7 +14355,7 @@ inside a real batch run.
 
 <a id="fim.gui.app.Api.open_external_link"></a>
 
-#### [open\_external\_link](./gui/app.py#L8650)
+#### [open\_external\_link](./gui/app.py#L8718)
 
 ```python
 @_log_bridge_call
@@ -14322,7 +14374,7 @@ module already follows for another OS-dispatched action.
 
 <a id="fim.gui.app.Api.check_for_updates"></a>
 
-#### [check\_for\_updates](./gui/app.py#L8664)
+#### [check\_for\_updates](./gui/app.py#L8732)
 
 ```python
 @_log_bridge_call
@@ -14352,7 +14404,7 @@ own equivalent action called the same module the same way.
 
 <a id="fim.gui.app.Api.get_about_info"></a>
 
-#### [get\_about\_info](./gui/app.py#L8700)
+#### [get\_about\_info](./gui/app.py#L8768)
 
 ```python
 @_log_bridge_call
@@ -14403,7 +14455,7 @@ find them for a problem report without a terminal.
 
 <a id="fim.gui.app.Api.create_support_bundle"></a>
 
-#### [create\_support\_bundle](./gui/app.py#L8763)
+#### [create\_support\_bundle](./gui/app.py#L8831)
 
 ```python
 @_log_bridge_call
@@ -14424,7 +14476,7 @@ Desktop when there is one.
 
 <a id="fim.gui.app.Api.get_diagnostics"></a>
 
-#### [get\_diagnostics](./gui/app.py#L8785)
+#### [get\_diagnostics](./gui/app.py#L8853)
 
 ```python
 @_log_bridge_call
@@ -14444,7 +14496,7 @@ simulation, and saves the report beside `fim.log`.
 
 <a id="fim.gui.app.Api.get_version_info"></a>
 
-#### [get\_version\_info](./gui/app.py#L8812)
+#### [get\_version\_info](./gui/app.py#L8880)
 
 ```python
 @_log_bridge_call
@@ -14463,7 +14515,7 @@ checkout: what a problem report's first line needs.
 
 <a id="fim.gui.app.Api.open_log_folder"></a>
 
-#### [open\_log\_folder](./gui/app.py#L8827)
+#### [open\_log\_folder](./gui/app.py#L8895)
 
 ```python
 @_log_bridge_call
@@ -14477,7 +14529,7 @@ logged to a file.
 
 <a id="fim.gui.app.Api.plan_support_bundle"></a>
 
-#### [plan\_support\_bundle](./gui/app.py#L8838)
+#### [plan\_support\_bundle](./gui/app.py#L8906)
 
 ```python
 @_log_bridge_call
@@ -14497,7 +14549,7 @@ bundle's `diagnostics.txt`, and keeps the plan for
 
 <a id="fim.gui.app.Api.reveal_support_bundle"></a>
 
-#### [reveal\_support\_bundle](./gui/app.py#L8861)
+#### [reveal\_support\_bundle](./gui/app.py#L8929)
 
 ```python
 @_log_bridge_call
@@ -14512,7 +14564,7 @@ Reveal the folder holding a saved support bundle.
 
 <a id="fim.gui.app.RunDetails"></a>
 
-## [RunDetails Objects](./gui/app.py#L9071)
+## [RunDetails Objects](./gui/app.py#L9139)
 
 ```python
 class RunDetails(NamedTuple)
@@ -14522,7 +14574,7 @@ The optional name and description Configure gives a run before it starts.
 
 <a id="fim.gui.app.in_flight_bridge_threads"></a>
 
-#### [in\_flight\_bridge\_threads](./gui/app.py#L10715)
+#### [in\_flight\_bridge\_threads](./gui/app.py#L10783)
 
 ```python
 def in_flight_bridge_threads(
@@ -14550,7 +14602,7 @@ flakiness.
 
 <a id="fim.gui.app.await_bridge_threads"></a>
 
-#### [await\_bridge\_threads](./gui/app.py#L10750)
+#### [await\_bridge\_threads](./gui/app.py#L10818)
 
 ```python
 def await_bridge_threads(
@@ -14603,7 +14655,7 @@ seconds later.
 
 <a id="fim.gui.app.initial_window_size"></a>
 
-#### [initial\_window\_size](./gui/app.py#L10984)
+#### [initial\_window\_size](./gui/app.py#L11052)
 
 ```python
 def initial_window_size(screen_width: int,
@@ -14630,7 +14682,7 @@ edges), between `_MIN_WINDOW_SIZE` and `_MAX_WINDOW_SIZE`.
 
 <a id="fim.gui.app.create_window"></a>
 
-#### [create\_window](./gui/app.py#L11025)
+#### [create\_window](./gui/app.py#L11093)
 
 ```python
 def create_window(*,
@@ -14681,7 +14733,7 @@ pywebview's own API instead of Tk's.
 
 <a id="fim.gui.app.shutdown_timeout"></a>
 
-#### [shutdown\_timeout](./gui/app.py#L11253)
+#### [shutdown\_timeout](./gui/app.py#L11321)
 
 ```python
 def shutdown_timeout() -> float
@@ -14706,7 +14758,7 @@ outcome than the hang it guards against.
 
 <a id="fim.gui.app.main"></a>
 
-#### [main](./gui/app.py#L11648)
+#### [main](./gui/app.py#L11759)
 
 ```python
 def main(argv: Sequence[str] | None = None) -> int
@@ -16991,20 +17043,20 @@ a timestamped name, and loading returns defaults with a warning.
 
 <a id="fim.gui.preferences.RUN_GRAPH_KEYS"></a>
 
-#### [RUN\_GRAPH\_KEYS](./gui/preferences.py#L58)
+#### [RUN\_GRAPH\_KEYS](./gui/preferences.py#L61)
 
 Every graph the Run card can show, in on-screen order (`run-graph-stage.js`'s
 own `RUN_GRAPHS`, which this must stay in step with).
 
 <a id="fim.gui.preferences.DEFAULT_RUN_GRAPHS"></a>
 
-#### [DEFAULT\_RUN\_GRAPHS](./gui/preferences.py#L68)
+#### [DEFAULT\_RUN\_GRAPHS](./gui/preferences.py#L71)
 
 What a fresh install shows together: the scatter and the trajectories.
 
 <a id="fim.gui.preferences.SCATTER_STYLES"></a>
 
-#### [SCATTER\_STYLES](./gui/preferences.py#L74)
+#### [SCATTER\_STYLES](./gui/preferences.py#L77)
 
 How the scatter plot draws its points (`scatter.js`'s own `SCATTER_STYLES`).
 `circles` is the original encoding (radius grows with count). `top-allele`
@@ -17017,7 +17069,7 @@ not each replicate's own top allele.
 
 <a id="fim.gui.preferences.TRAJECTORY_DISPLAYS"></a>
 
-#### [TRAJECTORY\_DISPLAYS](./gui/preferences.py#L95)
+#### [TRAJECTORY\_DISPLAYS](./gui/preferences.py#L98)
 
 How the trajectory graph draws each statistic: its value at every
 recorded generation (the noise drift leaves in it), its trailing mean over
@@ -17028,7 +17080,7 @@ and `cumulativeMeanSeries`).
 
 <a id="fim.gui.preferences.TRAJECTORY_BAND_WIDTHS"></a>
 
-#### [TRAJECTORY\_BAND\_WIDTHS](./gui/preferences.py#L109)
+#### [TRAJECTORY\_BAND\_WIDTHS](./gui/preferences.py#L112)
 
 How wide the trajectory graph's bands are, in sigmas or standard errors.
 
@@ -17038,7 +17090,7 @@ band of the two averaged displays (design 6.8).
 
 <a id="fim.gui.preferences.GuiPreferences"></a>
 
-## [GuiPreferences Objects](./gui/preferences.py#L277)
+## [GuiPreferences Objects](./gui/preferences.py#L292)
 
 ```python
 @dataclass(frozen=True, slots=True)
@@ -17068,6 +17120,9 @@ One loaded (or default) snapshot of the GUI's own preferences.
 - `dark_mode_override` - `"light"`, `"dark"`, or `None` to follow the
   OS-level preference (the app's own default) — never a
   stored `"system"` string, since absence already means that.
+- `log_level` - `"debug"` for Settings' "Detailed" diagnostic
+  logging (`fim.log` records DEBUG lines, for a problem
+  report), or `None` for the usual level.
 - `welcome_dismissed` - Whether the first-launch welcome panel
   (botanist GUI design doc `20260907-claude-sonnet-5-botanist-
   gui-redesign.md` §10) has already been shown and dismissed —
@@ -17131,7 +17186,7 @@ One loaded (or default) snapshot of the GUI's own preferences.
 
 <a id="fim.gui.preferences.GuiPreferences.to_dict"></a>
 
-#### [to\_dict](./gui/preferences.py#L415)
+#### [to\_dict](./gui/preferences.py#L438)
 
 ```python
 def to_dict() -> dict[str, Any]
@@ -17141,7 +17196,7 @@ Return the on-disk JSON shape this preference set writes as.
 
 <a id="fim.gui.preferences.GuiPreferences.from_dict"></a>
 
-#### [from\_dict](./gui/preferences.py#L453)
+#### [from\_dict](./gui/preferences.py#L477)
 
 ```python
 @staticmethod
@@ -17161,7 +17216,7 @@ Parse the on-disk JSON shape `to_dict` writes.
 
 <a id="fim.gui.preferences.GuiPreferences.with_form_values"></a>
 
-#### [with\_form\_values](./gui/preferences.py#L574)
+#### [with\_form\_values](./gui/preferences.py#L599)
 
 ```python
 def with_form_values(form_values: Mapping[str, str]) -> GuiPreferences
@@ -17171,7 +17226,7 @@ Return a copy with `form_values` replaced — the common `start_run` update.
 
 <a id="fim.gui.preferences.GuiPreferences.with_named_preset"></a>
 
-#### [with\_named\_preset](./gui/preferences.py#L578)
+#### [with\_named\_preset](./gui/preferences.py#L603)
 
 ```python
 def with_named_preset(name: str, form_values: Mapping[str,
@@ -17192,7 +17247,7 @@ Return a copy with one named preset added, or overwritten by the same name.
 
 <a id="fim.gui.preferences.GuiPreferences.without_named_preset"></a>
 
-#### [without\_named\_preset](./gui/preferences.py#L596)
+#### [without\_named\_preset](./gui/preferences.py#L621)
 
 ```python
 def without_named_preset(name: str) -> GuiPreferences
@@ -17208,7 +17263,7 @@ surfacing.
 
 <a id="fim.gui.preferences.GuiPreferences.with_significant_digits"></a>
 
-#### [with\_significant\_digits](./gui/preferences.py#L611)
+#### [with\_significant\_digits](./gui/preferences.py#L636)
 
 ```python
 def with_significant_digits(significant_digits: int) -> GuiPreferences
@@ -17220,7 +17275,7 @@ The `set_significant_digits` bridge method's own update.
 
 <a id="fim.gui.preferences.GuiPreferences.with_dark_mode_override"></a>
 
-#### [with\_dark\_mode\_override](./gui/preferences.py#L618)
+#### [with\_dark\_mode\_override](./gui/preferences.py#L643)
 
 ```python
 def with_dark_mode_override(dark_mode_override: str | None) -> GuiPreferences
@@ -17233,9 +17288,22 @@ The `set_dark_mode_override` bridge method's own update.
 first-class choice (design §11.2 does not require an override to
 stay set forever), not merely "clear an error."
 
+<a id="fim.gui.preferences.GuiPreferences.with_log_level"></a>
+
+#### [with\_log\_level](./gui/preferences.py#L653)
+
+```python
+def with_log_level(log_level: str | None) -> GuiPreferences
+```
+
+Return a copy with `log_level` replaced.
+
+The `set_diagnostic_logging` bridge method's own update: `"debug"`
+for detailed logging, `None` for the usual level.
+
 <a id="fim.gui.preferences.GuiPreferences.with_welcome_dismissed"></a>
 
-#### [with\_welcome\_dismissed](./gui/preferences.py#L628)
+#### [with\_welcome\_dismissed](./gui/preferences.py#L661)
 
 ```python
 def with_welcome_dismissed() -> GuiPreferences
@@ -17251,7 +17319,7 @@ the OS."
 
 <a id="fim.gui.preferences.GuiPreferences.with_startup_behavior"></a>
 
-#### [with\_startup\_behavior](./gui/preferences.py#L639)
+#### [with\_startup\_behavior](./gui/preferences.py#L672)
 
 ```python
 def with_startup_behavior(startup_behavior: str) -> GuiPreferences
@@ -17266,7 +17334,7 @@ Return a copy with `startup_behavior` replaced.
 
 <a id="fim.gui.preferences.GuiPreferences.with_default_run_settings"></a>
 
-#### [with\_default\_run\_settings](./gui/preferences.py#L648)
+#### [with\_default\_run\_settings](./gui/preferences.py#L681)
 
 ```python
 def with_default_run_settings(values: Mapping[str, str]) -> GuiPreferences
@@ -17282,7 +17350,7 @@ reaches here (the same division of labor `with_form_values` and
 
 <a id="fim.gui.preferences.GuiPreferences.with_results_location_override"></a>
 
-#### [with\_results\_location\_override](./gui/preferences.py#L659)
+#### [with\_results\_location\_override](./gui/preferences.py#L692)
 
 ```python
 def with_results_location_override(path: str | None) -> GuiPreferences
@@ -17301,7 +17369,7 @@ rather than silently only ever growing.
 
 <a id="fim.gui.preferences.GuiPreferences.with_run_card_layout"></a>
 
-#### [with\_run\_card\_layout](./gui/preferences.py#L673)
+#### [with\_run\_card\_layout](./gui/preferences.py#L706)
 
 ```python
 def with_run_card_layout(
@@ -17323,7 +17391,7 @@ update: each argument left `None` keeps the current value.
 
 <a id="fim.gui.preferences.GuiPreferences.with_shown_statistics"></a>
 
-#### [with\_shown\_statistics](./gui/preferences.py#L717)
+#### [with\_shown\_statistics](./gui/preferences.py#L750)
 
 ```python
 def with_shown_statistics(keys: tuple[str, ...] | None) -> GuiPreferences
@@ -17333,7 +17401,7 @@ Return a copy with the shown statistics replaced (`None`: defaults).
 
 <a id="fim.gui.preferences.GuiPreferences.with_pairwise_max_demes"></a>
 
-#### [with\_pairwise\_max\_demes](./gui/preferences.py#L721)
+#### [with\_pairwise\_max\_demes](./gui/preferences.py#L754)
 
 ```python
 def with_pairwise_max_demes(max_demes: int) -> GuiPreferences
@@ -17343,7 +17411,7 @@ Return a copy with the `pairwise.json` deme-count limit replaced.
 
 <a id="fim.gui.preferences.GuiPreferences.with_reserved_cores"></a>
 
-#### [with\_reserved\_cores](./gui/preferences.py#L725)
+#### [with\_reserved\_cores](./gui/preferences.py#L758)
 
 ```python
 def with_reserved_cores(reserved_cores: int) -> GuiPreferences
@@ -17353,7 +17421,7 @@ Return a copy with the background worker reserve replaced.
 
 <a id="fim.gui.preferences.GuiPreferences.with_background_work_settings"></a>
 
-#### [with\_background\_work\_settings](./gui/preferences.py#L735)
+#### [with\_background\_work\_settings](./gui/preferences.py#L768)
 
 ```python
 def with_background_work_settings(
@@ -17369,7 +17437,7 @@ Return a copy with validated background-work settings replaced.
 
 <a id="fim.gui.preferences.GuiPreferences.with_default_ploidy"></a>
 
-#### [with\_default\_ploidy](./gui/preferences.py#L786)
+#### [with\_default\_ploidy](./gui/preferences.py#L819)
 
 ```python
 def with_default_ploidy(default_ploidy: str) -> GuiPreferences
@@ -17386,7 +17454,7 @@ The `Api.set_default_ploidy` bridge method's own update.
 
 <a id="fim.gui.preferences.load_preferences"></a>
 
-#### [load\_preferences](./gui/preferences.py#L833)
+#### [load\_preferences](./gui/preferences.py#L866)
 
 ```python
 def load_preferences(path: Path) -> tuple[GuiPreferences, str | None]
@@ -17411,7 +17479,7 @@ Load `path`, quarantining and defaulting on any unreadable content.
 
 <a id="fim.gui.preferences.set_preferences_file_override"></a>
 
-#### [set\_preferences\_file\_override](./gui/preferences.py#L867)
+#### [set\_preferences\_file\_override](./gui/preferences.py#L900)
 
 ```python
 def set_preferences_file_override(path: Path | None) -> None
@@ -17437,7 +17505,7 @@ the identical "never pay for it unless actually used" reason.
 
 <a id="fim.gui.preferences.preferences_file_override"></a>
 
-#### [preferences\_file\_override](./gui/preferences.py#L889)
+#### [preferences\_file\_override](./gui/preferences.py#L922)
 
 ```python
 def preferences_file_override() -> Path | None
@@ -17447,7 +17515,7 @@ The current `preferences_file_path()` override, if any.
 
 <a id="fim.gui.preferences.preferences_file_path"></a>
 
-#### [preferences\_file\_path](./gui/preferences.py#L894)
+#### [preferences\_file\_path](./gui/preferences.py#L927)
 
 ```python
 def preferences_file_path(*,
@@ -17492,7 +17560,7 @@ configurable-storage-root-design.md` (`selby/restricted`).
 
 <a id="fim.gui.preferences.save_preferences"></a>
 
-#### [save\_preferences](./gui/preferences.py#L949)
+#### [save\_preferences](./gui/preferences.py#L982)
 
 ```python
 def save_preferences(path: Path, preferences: GuiPreferences) -> None

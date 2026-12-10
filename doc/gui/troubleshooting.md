@@ -234,6 +234,11 @@ The same folder holds:
 | `crash-*.txt` | One report per unexpected error: version, platform, paths, and the full error |
 | `native-faults.log` | macOS and Linux only: a crash inside compiled code. On Windows, see Event Viewer, **Windows Logs > Application** |
 
+To record more detail for a problem report, set **Settings >
+diagnostic logging** to **Detailed (for a problem report)**, repeat what
+went wrong, then [create a support bundle](#report-a-problem). Set it
+back to **Normal** afterward.
+
 A double-clicked app or `fim --graphical` accepts no logging flags; set
 `FIM_LOG_LEVEL` and `FIM_LOG_OPTIONS` before launching. They correspond
 to the command line's `-l` and `-L`. `FIM_FAILURE_DIALOG=0` turns off

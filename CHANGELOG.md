@@ -42,6 +42,12 @@ project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   location, are neither used nor changed, and a banner says safe mode
   is on. See
   [safe mode](doc/gui/troubleshooting.md#start-with-default-settings-safe-mode).
+- **Diagnostic logging in Settings.** **Detailed (for a problem
+  report)** records DEBUG lines in `fim.log`, at once and at every
+  launch, without setting an environment variable. The field is
+  read-only while `FIM_LOG_LEVEL`, `FIM_LOG_OPTIONS`,
+  `FIM_LOGGING_CONFIG`, or `--logging-config` sets logging. See
+  [settings](doc/gui/settings.md#startup-and-display).
 - **Open a configuration file by dropping it onto fim.** A single
   `.yaml` file argument (`fim lou-config.yaml`, `fim-gui lou-config.yaml`,
   a file dropped onto the Windows executable, or **Open with**) now opens

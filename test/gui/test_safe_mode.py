@@ -127,7 +127,7 @@ def test_main_in_safe_mode_ignores_saved_settings_and_leaves_them_alone(
     before = saved.read_bytes()
     built: list[bool] = []
 
-    def recording_api(*, safe_mode: bool = False) -> Api:
+    def recording_api(*, safe_mode: bool = False, **_options: object) -> Api:
         built.append(safe_mode)
         return Api(preferences_path=tmp_path / "unused.json", safe_mode=safe_mode)
 

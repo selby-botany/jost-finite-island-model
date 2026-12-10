@@ -2621,6 +2621,22 @@
       </select>
     </div>
 
+    <!-- `screens/settings.js`'s `wireDiagnosticLoggingField`: saved and
+         applied at once (`Api.set_diagnostic_logging`); read-only while
+         `--logging-config` or a FIM_LOG* variable sets logging. -->
+    <div class="field">
+      <label for="settings-diagnostic-logging">diagnostic logging</label>
+      <select id="settings-diagnostic-logging">
+        <option value="normal">Normal</option>
+        <option value="detailed">Detailed (for a problem report)</option>
+      </select>
+      <p class="hint">
+        Detailed records more in <code>fim.log</code>, to help diagnose a
+        problem. It takes effect at once and stays on until you change it.
+      </p>
+      <p class="hint" id="settings-diagnostic-logging-governed-hint" hidden></p>
+    </div>
+
     </div>
     <fieldset class="composite">
       <legend id="settings-execution-legend">Defaults for new configurations</legend>

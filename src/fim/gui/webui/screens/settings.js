@@ -793,5 +793,34 @@ async function wireDarkModeOverrideField() {
     });
 }
 
+/**
+ * Settings' "Diagnostic logging" field: Normal or Detailed, saved and
+ * applied at once by `Api.set_diagnostic_logging`. Disabled, with a hint
+ * naming the cause, while `--logging-config` or a `FIM_LOG*` variable
+ * sets logging instead. Wired at module load, like the appearance field.
+ */
+async function wireDiagnosticLoggingField() {
+    const select = document.getElementById("settings-diagnostic-logging");
+    const hint = document.getElementById("settings-diagnostic-logging-governed-hint");
+    const state = await window.pywebview.api.get_diagnostic_logging();
+    select.value = state.level;
+    select.disabled = !state.editable;
+    hint.hidden = state.editable;
+    if (!state.editable) {
+        hint.textContent =
+            `Currently set by ${state.governedBy}. Change or unset that ` +
+            "to choose here instead.";
+    }
+    select.addEventListener("change", async () => {
+        const result = await window.pywebview.api.set_diagnostic_logging(select.value);
+        if (!result.ok) {
+            window.alert(`Could not change diagnostic logging: ${result.message}`);
+        }
+    });
+    // Filled and listening: a test waits on this rather than a guess.
+    select.dataset.fimWired = "true";
+}
+
 whenApiReady(wireSignificantDigitsField);
 whenApiReady(wireDarkModeOverrideField);
+whenApiReady(wireDiagnosticLoggingField);

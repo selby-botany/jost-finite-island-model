@@ -163,10 +163,21 @@ setup:
 - `FIM_LOG_OPTIONS` — the same `key=value[,key=value]...` syntax as
   `-L` (§4.2); unset behaves exactly like `-L`'s own default.
 
-There is no in-app logging control (§13). Set these variables in the
-launching shell or shortcut environment before opening the GUI.
-For a full configuration, use `FIM_LOGGING_CONFIG` or the graphical
-entry point's `--logging-config` option (§3.1).
+Set these variables in the launching shell or shortcut environment
+before opening the GUI. For a full configuration, use
+`FIM_LOGGING_CONFIG` or the graphical entry point's `--logging-config`
+option (§3.1).
+
+Settings' **diagnostic logging** field is the in-app control, for a
+botanist who cannot set environment variables. It offers two choices:
+**Normal**, and **Detailed (for a problem report)**, which sends DEBUG
+records to the log file while the stream handler stays at `warning`.
+The choice is saved as `gui.log_level` (`"debug"`, or absent for
+Normal), applied at once, and applied at every launch. While
+`--logging-config`, `FIM_LOGGING_CONFIG`, `FIM_LOG_LEVEL`, or
+`FIM_LOG_OPTIONS` sets logging, the saved choice is not applied and the
+field is read-only, naming that source. Safe mode uses default
+preferences, so it launches at the usual level.
 
 ## 6. Default destinations
 
@@ -372,8 +383,10 @@ module instrumentation follow §3 and §10; tests follow §11.
 
 ## 13. Rejected alternatives
 
-- **In-app log-level control.** Environment variables provide the
-  diagnostic configuration without a menu and bridge API.
+- **A full in-app log-level picker.** Settings offers only Normal and
+  Detailed (§5): a problem report needs one switch, and every other
+  level and option stays with the environment variables and the
+  logging configuration file.
 - **stderr-only defaults.** Persistent rotating files retain diagnostics
   for GUI launches without terminals and after terminal sessions end.
 - **Platform-specific directories.** Logs share the project-root rule

@@ -292,6 +292,15 @@ SAFE_MODE_WARNING: Final = (
     "saved ones. Changes you make in Settings last only until fim closes. "
     "To leave safe mode, close fim and start it again normally."
 )
+# What governs logging ahead of Settings' "Diagnostic logging" field, in
+# the order `main` applies them; while one is set the field is read-only.
+_LOGGING_ENVIRONMENT_VARIABLES: Final = (
+    "FIM_LOGGING_CONFIG",
+    "FIM_LOG_LEVEL",
+    "FIM_LOG_OPTIONS",
+)
+# The level `main` configures when nothing names one.
+_DEFAULT_LOG_LEVEL: Final = "warning"
 # The Shift key, as Windows `GetAsyncKeyState` and macOS
 # `NSEvent.modifierFlags` name it.
 _WINDOWS_SHIFT_KEY: Final = 0x10
@@ -2094,6 +2103,7 @@ class Api:
         on_batch_progress: Callable[[dict[str, object]], None] | None = None,
         preferences_path: Path | None = None,
         safe_mode: bool = False,
+        logging_governed_by: str | None = None,
     ) -> None:
         """Start with no run in flight.
 
@@ -2149,6 +2159,10 @@ class Api:
                 collides with — a real user's saved preferences.
             safe_mode: This launch is in safe mode (`main`); the page
                 shows `SAFE_MODE_WARNING` as its first startup warning.
+            logging_governed_by: What set this launch's logging ahead
+                of Settings, such as `--logging-config`; defaults to the
+                first logging environment variable set, if any. While
+                set, Settings' "Diagnostic logging" field is read-only.
         """
         self._cancel_event: threading.Event | None = None
         # JobAdmission is the source of truth: it admits multiple jobs
@@ -2227,6 +2241,9 @@ class Api:
         self._startup_warnings: list[str] = [warning] if warning is not None else []
         if safe_mode:
             self._startup_warnings.insert(0, SAFE_MODE_WARNING)
+        self._logging_governed_by = (
+            logging_governed_by or _logging_source_from_environment()
+        )
         # Set by the first `ping`, which the page sends once it has
         # loaded and reached the bridge: the last INFO startup milestone.
         self._page_connected = False
@@ -5581,6 +5598,57 @@ class Api:
         self._preferences = self._preferences.with_significant_digits(digits)
         save_preferences(self._preferences_path, self._preferences)
         return {"ok": True, "digits": digits}
+
+    @_log_bridge_call
+    def get_diagnostic_logging(self) -> dict[str, Any]:
+        """Return Settings' "Diagnostic logging" choice, and whether it applies.
+
+        Returns:
+            `{"level": "normal" | "detailed", "editable": bool,
+            "governedBy": str | None}`. `editable` is `False` while
+            `governedBy` (`--logging-config` or a `FIM_LOG*` variable)
+            sets logging instead; the field then shows a hint.
+        """
+        return {
+            "level": "detailed" if self._preferences.log_level else "normal",
+            "editable": self._logging_governed_by is None,
+            "governedBy": self._logging_governed_by,
+        }
+
+    @_log_bridge_call
+    def set_diagnostic_logging(self, level: str) -> dict[str, Any]:
+        """Save and apply Settings' "Diagnostic logging" choice.
+
+        Applied at once, and at every later launch: "detailed" records
+        DEBUG lines in `fim.log` for a problem report; "normal" returns
+        to the usual level.
+
+        Args:
+            level: `"normal"` or `"detailed"`.
+
+        Returns:
+            `{"ok": True, "level": level}`, or `{"ok": False, "message":
+            str}` for an unknown level or while something else governs
+            logging.
+        """
+        if level not in ("normal", "detailed"):
+            return {
+                "ok": False,
+                "message": (
+                    f"diagnostic logging must be 'normal' or 'detailed': {level!r}"
+                ),
+            }
+        if self._logging_governed_by is not None:
+            return {
+                "ok": False,
+                "message": f"logging is set by {self._logging_governed_by}",
+            }
+        log_level = "debug" if level == "detailed" else None
+        self._preferences = self._preferences.with_log_level(log_level)
+        save_preferences(self._preferences_path, self._preferences)
+        _apply_log_level(log_level)
+        logger.info("diagnostic logging set to %s", level)
+        return {"ok": True, "level": level}
 
     @_log_bridge_call
     def get_dark_mode_override(self) -> str | None:
@@ -11579,6 +11647,21 @@ def _safe_mode_reason(arguments: argparse.Namespace) -> str | None:
     return reason
 
 
+def _logging_source_from_environment() -> str | None:
+    """Name the first logging environment variable set, or `None`.
+
+    Args:
+        None
+
+    Returns:
+        For example `FIM_LOG_LEVEL`.
+    """
+    return next(
+        (name for name in _LOGGING_ENVIRONMENT_VARIABLES if os.environ.get(name)),
+        None,
+    )
+
+
 def _shift_key_held() -> bool:
     """Say whether Shift is held down right now (Windows and macOS only).
 
@@ -11609,6 +11692,34 @@ def _shift_key_held() -> bool:
         # must never stop the app from starting.
         logger.debug("could not read the Shift key: %s", error)
     return held
+
+
+def _apply_log_level(log_level: str | None) -> None:
+    """Reconfigure logging for Settings' "Diagnostic logging" choice.
+
+    `"debug"` sends DEBUG lines to `fim.log`, keeping the console at
+    the usual level; `None` returns both to the usual level.
+
+    Args:
+        log_level: `"debug"` or `None`.
+    """
+    if log_level == "debug":
+        logging_setup.configure("debug", {"stream_level": _DEFAULT_LOG_LEVEL})
+    else:
+        logging_setup.configure(_DEFAULT_LOG_LEVEL)
+
+
+def _apply_saved_log_level() -> None:
+    """Apply a saved "Detailed" diagnostic logging choice, at launch.
+
+    Called by `main` only when nothing else governs logging. Reads the
+    preferences file this launch uses, so safe mode's defaults leave
+    logging at the usual level.
+    """
+    preferences, _ = load_preferences(preferences_file_path())
+    if preferences.log_level is not None:
+        _apply_log_level(preferences.log_level)
+        logger.info("detailed diagnostic logging, from Settings")
 
 
 def _apply_saved_results_location_override() -> None:
@@ -11702,12 +11813,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             logging_setup.apply_logging_config_file(Path(logging_config))
         else:
             logging_setup.configure(
-                os.environ.get("FIM_LOG_LEVEL", "warning"),
+                os.environ.get("FIM_LOG_LEVEL", _DEFAULT_LOG_LEVEL),
                 logging_setup.parse_log_options(os.environ.get("FIM_LOG_OPTIONS")),
             )
     except (ValueError, OSError, yaml.YAMLError) as error:
         print(f"fim: error: {error}", file=sys.stderr)
         return 2
+    logging_governed_by = (
+        "--logging-config"
+        if arguments.logging_config
+        else _logging_source_from_environment()
+    )
     # Before the saved results location is read: safe mode replaces the
     # preferences file that location comes from.
     safe_mode_reason = _safe_mode_reason(arguments)
@@ -11718,6 +11834,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             _enter_safe_mode(),
         )
     _apply_saved_results_location_override()
+    if logging_governed_by is None:
+        _apply_saved_log_level()
     # INFO startup milestones (the file handler always records INFO):
     # in a short log from a launch that never showed a window, the last
     # of these names the step that failed.
@@ -11743,7 +11861,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     threading.Thread(
         target=_seed_bundled_examples, name="fim-seed-examples", daemon=True
     ).start()
-    api = Api(safe_mode=safe_mode_reason is not None)
+    api = Api(
+        safe_mode=safe_mode_reason is not None,
+        logging_governed_by=logging_governed_by,
+    )
     if arguments.configuration is not None:
         api.queue_startup_configuration(Path(arguments.configuration))
     window = create_window(api=api)

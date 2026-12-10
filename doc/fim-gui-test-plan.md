@@ -64,6 +64,7 @@ default `pytest` run.
 | `test_config_form.py` | 68 | no | All configuration-form marshaling, including the per-deme `N`/migration-matrix/custom-loci/explicit-`p_0` grid shapes — `starter_form_values()` round-tripping through `form_values_to_payload` back into an equivalent `SimulationParams`. |
 | `test_config_modal_dialogs.py` | 1 | no | Static-analysis guard: every modal dialog's "Close" button has the `tabindex` a WKWebView host requires for keyboard reachability — source-file check, no display. |
 | `test_dark_mode_screen.py` | 3 | yes | The Configure workspace's light/dark override field (Follow system/Light/Dark), applied immediately and persisted. |
+| `test_diagnostic_logging.py` | 13 | 2 of 13 | Settings' diagnostic logging field: saved as `gui.log_level`, applied at once and at launch, read-only while a `FIM_LOG*` variable sets logging; the DOM field in two cases. |
 | `test_explore_screen.py` | 2 | yes | The Explore screen: theoretical-prediction lookup and live recomputation as a field changes. |
 | `test_field_help.py` | 5 | no | Static-analysis guard: every Configure field/group and the Home re-analysis controls have a real tooltip, and every tooltip names a real field/group — source-file check, no display. |
 | `test_field_help_screen.py` | 6 | yes | The inline field tooltips actually showing/hiding on hover, focus, and keyboard navigation, on Configure and on Home's re-analysis controls. |

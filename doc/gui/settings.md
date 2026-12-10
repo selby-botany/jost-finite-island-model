@@ -27,6 +27,12 @@ settings, use [Run settings…](configure.md#run-settings) in Configure.
 - **significant digits** rounds displayed values only; saved files keep
   full precision.
 - **appearance**: **Follow system**, **Light**, or **Dark**.
+- **diagnostic logging**: **Normal**, or **Detailed (for a problem
+  report)**, which records more in `fim.log`. It takes effect at once
+  and stays on until you change it. The field is read-only while
+  `FIM_LOG_LEVEL`, `FIM_LOG_OPTIONS`, `FIM_LOGGING_CONFIG`, or
+  `--logging-config` sets logging; see
+  [logs and diagnostics](troubleshooting.md#logs-and-diagnostics).
 
 The first-launch welcome panel offers **Examples…** or **Start from
 scratch**. **File > New configuration** uses starter model values and

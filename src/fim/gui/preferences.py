@@ -47,6 +47,9 @@ LEGACY_SCHEMA_VERSION: Final = 1
 # because that is what the botanists studying these plants have: a blank
 # default blocked every first run until a ploidy was chosen.
 DEFAULT_PLOIDY: Final = "2"
+# The saved diagnostic logging levels (`gui.log_level`): only "debug",
+# Settings' "Detailed"; absent means the usual level.
+LOG_LEVELS: Final = ("debug",)
 _DERIVED_FIELDS: Final = ("max_generations",)
 
 # Injectable so a test can supply a fixed instant for the quarantine
@@ -254,6 +257,18 @@ def _parse_run_graph_columns(gui: Mapping[str, Any]) -> int:
     return value
 
 
+def _parse_log_level(gui: Mapping[str, Any]) -> str | None:
+    """Return the saved diagnostic logging level, or `None` for the usual one.
+
+    Raises:
+        ValueError: The saved value is not one of `LOG_LEVELS`.
+    """
+    log_level = gui.get("log_level")
+    if log_level is not None and log_level not in LOG_LEVELS:
+        raise ValueError("preferences 'gui.log_level' must be 'debug'")
+    return log_level if log_level is None else str(log_level)
+
+
 def _parse_band_width(gui: Mapping[str, Any]) -> int:
     """Read `gui.trajectory_band_width`: 1 or 2."""
     value = gui.get("trajectory_band_width", DEFAULT_TRAJECTORY_BAND_WIDTH)
@@ -297,6 +312,9 @@ class GuiPreferences:
         dark_mode_override: `"light"`, `"dark"`, or `None` to follow the
             OS-level preference (the app's own default) — never a
             stored `"system"` string, since absence already means that.
+        log_level: `"debug"` for Settings' "Detailed" diagnostic
+            logging (`fim.log` records DEBUG lines, for a problem
+            report), or `None` for the usual level.
         welcome_dismissed: Whether the first-launch welcome panel
             (botanist GUI design doc `20260907-claude-sonnet-5-botanist-
             gui-redesign.md` §10) has already been shown and dismissed —
@@ -363,6 +381,7 @@ class GuiPreferences:
     form_values: dict[str, str] | None = None
     named_presets: dict[str, dict[str, str]] | None = None
     dark_mode_override: str | None = None
+    log_level: str | None = None
     welcome_dismissed: bool = False
     startup_behavior: str = "restore"
     default_run_settings: dict[str, str] | None = None
@@ -412,6 +431,10 @@ class GuiPreferences:
             "memory_reserve_value": self.memory_reserve_value,
         }
 
+    def _diagnostics_dict(self) -> dict[str, Any]:
+        """The diagnostic logging choice, when it differs from the default."""
+        return {} if self.log_level is None else {"log_level": self.log_level}
+
     def to_dict(self) -> dict[str, Any]:
         """Return the on-disk JSON shape this preference set writes as."""
         gui: dict[str, Any] = {}
@@ -432,6 +455,7 @@ class GuiPreferences:
         if self.run_priority != "lower":
             gui["run_priority"] = self.run_priority
         gui.update(self._memory_reserve_dict())
+        gui.update(self._diagnostics_dict())
         # Written whenever it differs from the default, including the blank
         # "Ask me each time" choice, which would otherwise be lost and read
         # back as diploid.
@@ -542,6 +566,7 @@ class GuiPreferences:
             form_values=form_values,
             named_presets=named_presets,
             dark_mode_override=dark_mode_override,
+            log_level=_parse_log_level(gui),
             welcome_dismissed=bool(gui.get("welcome_dismissed", False)),
             startup_behavior=startup_behavior,
             default_run_settings=default_run_settings,
@@ -624,6 +649,14 @@ class GuiPreferences:
         stay set forever), not merely "clear an error."
         """
         return replace(self, dark_mode_override=dark_mode_override)
+
+    def with_log_level(self, log_level: str | None) -> GuiPreferences:
+        """Return a copy with `log_level` replaced.
+
+        The `set_diagnostic_logging` bridge method's own update: `"debug"`
+        for detailed logging, `None` for the usual level.
+        """
+        return replace(self, log_level=log_level)
 
     def with_welcome_dismissed(self) -> GuiPreferences:
         """Return a copy with `welcome_dismissed` set.

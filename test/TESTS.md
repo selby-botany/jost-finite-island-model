@@ -113,6 +113,7 @@ Every test module, fixture, and test function documented here in full; `doc/fim-
   - [`test_config_modal_dialogs`](#gui.test_config_modal_dialogs)
   - [`test_dark_mode_screen`](#gui.test_dark_mode_screen)
   - [`test_details_screen`](#gui.test_details_screen)
+  - [`test_diagnostic_logging`](#gui.test_diagnostic_logging)
   - [`test_evidence_window_screen`](#gui.test_evidence_window_screen)
   - [`test_examples_bridge`](#gui.test_examples_bridge)
   - [`test_examples_dialog_screen`](#gui.test_examples_dialog_screen)
@@ -22335,6 +22336,171 @@ def test_a_runs_details_dialog_names_it_without_documentation(
 ```
 
 A run's dialog has no documentation field, and a typed name shows in Home.
+
+<a id="gui.test_diagnostic_logging"></a>
+
+# [gui.test\_diagnostic\_logging](./gui/test_diagnostic_logging.py#L1)
+
+Tests for Settings' "Diagnostic logging" field (`fim.gui.app`).
+
+"Detailed" records DEBUG lines in `fim.log` for a problem report; it is
+saved as `gui.log_level`, applied at once, and applied at every launch
+unless `--logging-config` or a `FIM_LOG*` variable sets logging. The
+logging environment is cleared and `main` stops right after building
+the `Api`, so each test is a pure function of its commit.
+
+<a id="gui.test_diagnostic_logging.applied"></a>
+
+#### [applied](./gui/test_diagnostic_logging.py#L41)
+
+```python
+@pytest.fixture
+def applied(monkeypatch: pytest.MonkeyPatch) -> list[str | None]
+```
+
+Record `_apply_log_level` calls instead of reconfiguring logging.
+
+**Returns**:
+
+  Each level applied, in order.
+
+<a id="gui.test_diagnostic_logging.test_the_level_round_trips_through_the_preferences_file"></a>
+
+#### [test\_the\_level\_round\_trips\_through\_the\_preferences\_file](./gui/test_diagnostic_logging.py#L52)
+
+```python
+def test_the_level_round_trips_through_the_preferences_file() -> None
+```
+
+Saved only when detailed; absent reads back as the usual level.
+
+<a id="gui.test_diagnostic_logging.test_an_unknown_saved_level_is_rejected"></a>
+
+#### [test\_an\_unknown\_saved\_level\_is\_rejected](./gui/test_diagnostic_logging.py#L62)
+
+```python
+def test_an_unknown_saved_level_is_rejected() -> None
+```
+
+A hand-edited level is invalid, so the file is quarantined on load.
+
+<a id="gui.test_diagnostic_logging.test_choosing_detailed_saves_and_applies_it_at_once"></a>
+
+#### [test\_choosing\_detailed\_saves\_and\_applies\_it\_at\_once](./gui/test_diagnostic_logging.py#L71)
+
+```python
+def test_choosing_detailed_saves_and_applies_it_at_once(
+        tmp_path: Path, applied: list[str | None]) -> None
+```
+
+The choice reaches the file and the running logger, and back.
+
+<a id="gui.test_diagnostic_logging.test_an_unknown_choice_changes_nothing"></a>
+
+#### [test\_an\_unknown\_choice\_changes\_nothing](./gui/test_diagnostic_logging.py#L92)
+
+```python
+def test_an_unknown_choice_changes_nothing(tmp_path: Path,
+                                           applied: list[str | None]) -> None
+```
+
+A value no option offers is a page bug, reported, not saved.
+
+<a id="gui.test_diagnostic_logging.test_the_field_is_read_only_while_a_variable_sets_logging"></a>
+
+#### [test\_the\_field\_is\_read\_only\_while\_a\_variable\_sets\_logging](./gui/test_diagnostic_logging.py#L108)
+
+```python
+@pytest.mark.parametrize(
+    "variable", ["FIM_LOGGING_CONFIG", "FIM_LOG_LEVEL", "FIM_LOG_OPTIONS"])
+def test_the_field_is_read_only_while_a_variable_sets_logging(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        applied: list[str | None], variable: str) -> None
+```
+
+The variable wins; the field says so and refuses changes.
+
+<a id="gui.test_diagnostic_logging.test_detailed_sends_debug_to_the_file_and_keeps_the_console_quiet"></a>
+
+#### [test\_detailed\_sends\_debug\_to\_the\_file\_and\_keeps\_the\_console\_quiet](./gui/test_diagnostic_logging.py#L132)
+
+```python
+def test_detailed_sends_debug_to_the_file_and_keeps_the_console_quiet(
+) -> None
+```
+
+The file handler records DEBUG; the console stays at warning.
+
+<a id="gui.test_diagnostic_logging.test_a_saved_detailed_choice_applies_at_launch"></a>
+
+#### [test\_a\_saved\_detailed\_choice\_applies\_at\_launch](./gui/test_diagnostic_logging.py#L182)
+
+```python
+def test_a_saved_detailed_choice_applies_at_launch(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        applied: list[str | None]) -> None
+```
+
+With nothing else setting logging, the saved choice applies.
+
+<a id="gui.test_diagnostic_logging.test_a_logging_variable_wins_over_the_saved_choice_at_launch"></a>
+
+#### [test\_a\_logging\_variable\_wins\_over\_the\_saved\_choice\_at\_launch](./gui/test_diagnostic_logging.py#L195)
+
+```python
+def test_a_logging_variable_wins_over_the_saved_choice_at_launch(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        applied: list[str | None]) -> None
+```
+
+`FIM_LOG_LEVEL` is a more deliberate choice; Settings steps aside.
+
+<a id="gui.test_diagnostic_logging.test_safe_mode_launches_at_the_usual_level"></a>
+
+#### [test\_safe\_mode\_launches\_at\_the\_usual\_level](./gui/test_diagnostic_logging.py#L209)
+
+```python
+def test_safe_mode_launches_at_the_usual_level(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+        applied: list[str | None]) -> None
+```
+
+Safe mode's default preferences hold no saved logging choice.
+
+<a id="gui.test_diagnostic_logging.test_the_settings_field_shows_the_choice_and_whether_it_applies"></a>
+
+#### [test\_the\_settings\_field\_shows\_the\_choice\_and\_whether\_it\_applies](./gui/test_diagnostic_logging.py#L245)
+
+```python
+@pytest.mark.gui
+@pytest.mark.parametrize(
+    ("variable", "expected"),
+    [
+        (None, {
+            "value": "normal",
+            "disabled": False,
+            "hint": ""
+        }),
+        (
+            "FIM_LOG_LEVEL",
+            {
+                "value":
+                "normal",
+                "disabled":
+                True,
+                "hint":
+                "Currently set by FIM_LOG_LEVEL. "
+                "Change or unset that to choose here instead.",
+            },
+        ),
+    ],
+)
+def test_the_settings_field_shows_the_choice_and_whether_it_applies(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, variable: str | None,
+        expected: dict[str, object]) -> None
+```
+
+The page fills the field from the bridge, read-only when governed.
 
 <a id="gui.test_evidence_window_screen"></a>
 
